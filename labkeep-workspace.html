@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+
+  <script>
+  document.documentElement.style.visibility = "hidden";
+</script>
+  
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>LabKeep | Laboratory Workspace</title>
@@ -848,12 +853,12 @@
 .workspace *,
 .main-navbar,
 .main-navbar * {
-  font-size: 15px;
+  font-size: 18px;
 }
 
 /* Main navigation */
 .main-nav-links a {
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 800;
 }
 
@@ -868,17 +873,17 @@
 
 /* Sidebar navigation */
 .sidebar-link {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 800;
 }
 
 .sidebar-label {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 800;
 }
 
 .sidebar-bottom a {
-  font-size: 14px;
+  font-size: 16px;
 }
 
 /* Page headings */
@@ -1333,41 +1338,99 @@
   </div>
 
   <script>
-    // DISPLAY THE LOGGED-IN LABORATORY
+  // VERIFY THE LABORATORY SESSION BEFORE SHOWING WORKSPACE
 
-    const laboratory = sessionStorage.getItem("labkeepLaboratory");
+  (async function checkWorkspaceSession() {
+    const token = sessionStorage.getItem("labkeepSessionToken");
 
-    if (laboratory) {
-      try {
-        const lab = JSON.parse(laboratory);
-
-        document.getElementById("workspaceLabName").textContent =
-          lab.name || "Your Laboratory";
-      } catch (error) {
-        console.error("Could not read laboratory information.");
-      }
+    if (!token) {
+      window.location.replace("./labkeep-login.html");
+      return;
     }
 
-    // MOBILE SIDEBAR
+    try {
+      const response = await fetch(
+        "https://labkeep-api.labskeep.workers.dev/api/inventory",
+        {
+          method: "GET",
+          headers: {
+            "Authorization": "Bearer " + token
+          }
+        }
+      );
 
-    const sidebar = document.getElementById("workspaceSidebar");
-    const menuButton = document.getElementById("mobileMenuButton");
+      if (response.status === 401) {
+        sessionStorage.removeItem("labkeepSessionToken");
+        sessionStorage.removeItem("labkeepLaboratory");
 
-    menuButton.addEventListener("click", () => {
-      sidebar.classList.toggle("open");
-    });
+        window.location.replace("./labkeep-login.html");
+        return;
+      }
 
-    document.querySelectorAll(".sidebar-link").forEach(link => {
-      link.addEventListener("click", () => {
-        document.querySelectorAll(".sidebar-link").forEach(item => {
-          item.classList.remove("active");
-        });
+      if (!response.ok) {
+        throw new Error("Unable to verify laboratory session.");
+      }
 
-        link.classList.add("active");
-        sidebar.classList.remove("open");
+      const data = await response.json();
+
+      if (
+        !data.success ||
+        !Array.isArray(data.products)
+      ) {
+        throw new Error("Unable to verify laboratory information.");
+      }
+
+      // DISPLAY THE VERIFIED LABORATORY NAME
+
+      const labNameElement =
+        document.getElementById("workspaceLabName");
+
+      if (
+        labNameElement &&
+        data.laboratory &&
+        data.laboratory.name
+      ) {
+        labNameElement.textContent = data.laboratory.name;
+      }
+
+      // SHOW THE WORKSPACE AFTER VERIFICATION
+
+      document.documentElement.style.visibility = "visible";
+
+    } catch (error) {
+      console.error("Workspace authentication failed:", error);
+
+      alert(
+        "LabKeep could not verify your session. Please log in again."
+      );
+
+      sessionStorage.removeItem("labkeepSessionToken");
+      sessionStorage.removeItem("labkeepLaboratory");
+
+      window.location.replace("./labkeep-login.html");
+    }
+  })();
+
+  // MOBILE SIDEBAR
+
+  const sidebar = document.getElementById("workspaceSidebar");
+  const menuButton = document.getElementById("mobileMenuButton");
+
+  menuButton.addEventListener("click", () => {
+    sidebar.classList.toggle("open");
+  });
+
+  document.querySelectorAll(".sidebar-link").forEach(link => {
+    link.addEventListener("click", () => {
+      document.querySelectorAll(".sidebar-link").forEach(item => {
+        item.classList.remove("active");
       });
+
+      link.classList.add("active");
+      sidebar.classList.remove("open");
     });
-  </script>
+  });
+</script>
 
 </body>
 </html>
