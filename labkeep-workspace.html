@@ -1343,10 +1343,29 @@
   (async function checkWorkspaceSession() {
     const token = sessionStorage.getItem("labkeepSessionToken");
 
-    if (!token) {
-      window.location.replace("./labkeep-login.html");
-      return;
-    }
+   if (!token) {
+  const requestedSection = new URLSearchParams(window.location.search)
+    .get("section");
+
+  const allowedSections = [
+    "overview",
+    "procurement",
+    "operations",
+    "growth",
+    "patient-experience",
+    "rewards",
+    "settings"
+  ];
+
+  const section = allowedSections.includes(requestedSection)
+    ? requestedSection
+    : "overview";
+
+  window.location.replace(
+    "./labkeep-login.html?section=" + encodeURIComponent(section)
+  );
+  return;
+}
 
     try {
       const response = await fetch(
