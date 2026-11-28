@@ -1401,20 +1401,50 @@
 
       // DISPLAY THE VERIFIED LABORATORY NAME
 
-      const labNameElement =
-        document.getElementById("workspaceLabName");
+     const labNameElement = document.getElementById("workspaceLabName");
 
-      if (
-        labNameElement &&
-        data.laboratory &&
-        data.laboratory.name
-      ) {
-        labNameElement.textContent = data.laboratory.name;
-      }
+if (labNameElement && data.laboratory && data.laboratory.name) {
+  labNameElement.textContent = data.laboratory.name;
+}
 
-      // SHOW THE WORKSPACE AFTER VERIFICATION
+// Read the requested workspace section.
+const requestedSection = new URLSearchParams(window.location.search)
+  .get("section");
 
-      document.documentElement.style.visibility = "visible";
+const allowedSections = [
+  "overview",
+  "procurement",
+  "operations",
+  "growth",
+  "patient-experience",
+  "rewards",
+  "settings"
+];
+
+const section = allowedSections.includes(requestedSection)
+  ? requestedSection
+  : "overview";
+
+// Highlight the matching sidebar link.
+document.querySelectorAll(".sidebar-link").forEach(link => {
+  link.classList.remove("active");
+
+  if (link.getAttribute("href") === "#" + section) {
+    link.classList.add("active");
+  }
+});
+
+// Move to the selected section/card.
+const targetSection = document.getElementById(section);
+
+if (targetSection && section !== "overview") {
+  targetSection.scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+}
+
+document.documentElement.style.visibility = "visible";
 
     } catch (error) {
       console.error("Workspace authentication failed:", error);
