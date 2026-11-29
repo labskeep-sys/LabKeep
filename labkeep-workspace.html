@@ -1397,6 +1397,54 @@
   <script>
   // VERIFY THE LABORATORY SESSION BEFORE SHOWING WORKSPACE
 
+    function showWorkspaceSection(section) {
+  const allowedSections = [
+    "overview",
+    "procurement",
+    "operations",
+    "growth",
+    "patient-experience",
+    "rewards",
+    "settings"
+  ];
+
+  if (!allowedSections.includes(section)) {
+    section = "overview";
+  }
+
+  const overview = document.getElementById("overview");
+  const operations = document.getElementById("operations");
+
+  // Show the correct workspace view.
+  if (overview) {
+    overview.hidden = section === "operations";
+  }
+
+  if (operations) {
+    operations.hidden = section !== "operations";
+  }
+
+  // Highlight the selected sidebar item.
+  document.querySelectorAll(".sidebar-link").forEach(link => {
+    link.classList.toggle(
+      "active",
+      link.getAttribute("href") === "#" + section
+    );
+  });
+
+  // For other modules, keep the Overview visible and scroll to the card.
+  if (section !== "overview" && section !== "operations") {
+    const target = document.getElementById(section);
+
+    if (target) {
+      target.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+    }
+  }
+}
+
   (async function checkWorkspaceSession() {
     const token = sessionStorage.getItem("labkeepSessionToken");
 
