@@ -420,6 +420,39 @@ html.labkeep-embedded .top-header {
   display: none !important;
 }
 
+      /* =====================================
+   LABKEEP WORKSPACE EMBEDDED MODE
+===================================== */
+
+html.labkeep-embedded,
+html.labkeep-embedded body {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+  background: #ffffff;
+}
+
+html.labkeep-embedded .top-header {
+  display: none !important;
+}
+
+html.labkeep-embedded .dashboard-shell {
+  width: 100%;
+  min-height: 100vh;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+}
+
+html.labkeep-embedded .inventory-sidebar {
+  flex-shrink: 0;
+}
+
+html.labkeep-embedded .dashboard-main {
+  min-width: 0;
+}
+
 </style>
     
   </head>
