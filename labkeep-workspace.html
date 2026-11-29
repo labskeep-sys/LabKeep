@@ -1047,6 +1047,40 @@
     font-weight: 600;
   }
 } 
+
+    /* OPERATIONS WORKSPACE VIEW */
+.workspace-content-section {
+  width: 100%;
+}
+
+.operations-frame-container {
+  width: 100%;
+  min-height: 1100px;
+  margin-top: 24px;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #e5eaf5;
+  border-radius: 16px;
+}
+
+#operationsFrame {
+  display: block;
+  width: 100%;
+  height: 1400px;
+  border: none;
+  background: #ffffff;
+}
+
+@media (max-width: 768px) {
+  .operations-frame-container {
+    margin-top: 16px;
+    border-radius: 12px;
+  }
+
+  #operationsFrame {
+    height: 1600px;
+  }
+}
   </style>
 </head>
 
@@ -1333,6 +1367,29 @@
         </div>
 
       </section>
+
+      <!-- OPERATIONS WORKSPACE -->
+<section id="operations" class="workspace-content-section" hidden>
+
+  <div class="workspace-welcome">
+    <div class="welcome-eyebrow">LABKEEP OPERATIONS</div>
+    <h2>Laboratory Operations</h2>
+    <p>
+      Monitor your laboratory inventory, stock movements,
+      test usage and expiry alerts.
+    </p>
+  </div>
+
+  <div class="operations-frame-container">
+    <iframe
+      id="operationsFrame"
+      src="./labkeep-inventory.html"
+      title="LabKeep Inventory Management"
+      loading="eager">
+    </iframe>
+  </div>
+
+</section>
 
     </main>
   </div>
