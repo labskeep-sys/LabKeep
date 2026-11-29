@@ -1415,24 +1415,25 @@
   const overview = document.getElementById("overview");
   const operations = document.getElementById("operations");
 
-  // Show the correct workspace view.
+  // Explicitly show or hide the main views.
   if (overview) {
-    overview.hidden = section === "operations";
+    overview.style.display =
+      section === "operations" ? "none" : "";
   }
 
   if (operations) {
-    operations.hidden = section !== "operations";
+    operations.style.display =
+      section === "operations" ? "block" : "none";
   }
 
   // Highlight the selected sidebar item.
   document.querySelectorAll(".sidebar-link").forEach(link => {
-    link.classList.toggle(
-      "active",
-      link.getAttribute("href") === "#" + section
-    );
+    const linkSection = link.getAttribute("href").replace("#", "");
+
+    link.classList.toggle("active", linkSection === section);
   });
 
-  // For other modules, keep the Overview visible and scroll to the card.
+  // Scroll to other module cards when selected.
   if (section !== "overview" && section !== "operations") {
     const target = document.getElementById(section);
 
@@ -1484,12 +1485,21 @@
       );
 
       if (response.status === 401) {
-        sessionStorage.removeItem("labkeepSessionToken");
-        sessionStorage.removeItem("labkeepLaboratory");
+  sessionStorage.removeItem("labkeepSessionToken");
+  sessionStorage.removeItem("labkeepLaboratory");
 
-        window.location.replace("./labkeep-login.html");
-        return;
-      }
+  const requestedSection = new URLSearchParams(window.location.search)
+    .get("section");
+
+  const section = requestedSection === "operations"
+    ? "operations"
+    : "overview";
+
+  window.location.replace(
+    "./labkeep-login.html?section=" + section
+  );
+  return;
+}
 
       if (!response.ok) {
         throw new Error("Unable to verify laboratory session.");
@@ -1530,7 +1540,16 @@ document.documentElement.style.visibility = "visible";
       sessionStorage.removeItem("labkeepSessionToken");
       sessionStorage.removeItem("labkeepLaboratory");
 
-      window.location.replace("./labkeep-login.html");
+      const requestedSection = new URLSearchParams(window.location.search)
+  .get("section");
+
+const section = requestedSection === "operations"
+  ? "operations"
+  : "overview";
+
+window.location.replace(
+  "./labkeep-login.html?section=" + section
+);
     }
   })();
 
