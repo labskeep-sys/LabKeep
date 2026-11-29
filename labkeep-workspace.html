@@ -1544,15 +1544,23 @@ document.documentElement.style.visibility = "visible";
   });
 
   document.querySelectorAll(".sidebar-link").forEach(link => {
-    link.addEventListener("click", () => {
-      document.querySelectorAll(".sidebar-link").forEach(item => {
-        item.classList.remove("active");
-      });
+  link.addEventListener("click", event => {
+    event.preventDefault();
 
-      link.classList.add("active");
-      sidebar.classList.remove("open");
-    });
+    const section = link.getAttribute("href").replace("#", "");
+
+    showWorkspaceSection(section);
+
+    // Keep the selected section in the URL.
+    const newUrl = section === "overview"
+      ? window.location.pathname
+      : window.location.pathname + "?section=" + encodeURIComponent(section);
+
+    window.history.replaceState({}, "", newUrl);
+
+    sidebar.classList.remove("open");
   });
+});
 </script>
 
 </body>
