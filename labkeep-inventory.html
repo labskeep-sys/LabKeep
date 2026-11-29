@@ -5,6 +5,11 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <meta name="robots" content="index,follow">
+    <script>
+  if (new URLSearchParams(window.location.search).get("embedded") === "1") {
+    document.documentElement.classList.add("labkeep-embedded");
+  }
+</script>
   <meta name="generator" content="GrapesJS Studio">
 
     <script>
