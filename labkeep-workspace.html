@@ -1651,12 +1651,20 @@
   }
 
   const overview = document.getElementById("overview");
+  const procurement = document.getElementById("procurement");
   const operations = document.getElementById("operations");
 
-  // Explicitly show or hide the main views.
+  // Show the correct main workspace section.
   if (overview) {
     overview.style.display =
-      section === "operations" ? "none" : "";
+      section === "procurement" || section === "operations"
+        ? "none"
+        : "";
+  }
+
+  if (procurement) {
+    procurement.style.display =
+      section === "procurement" ? "block" : "none";
   }
 
   if (operations) {
@@ -1672,7 +1680,11 @@
   });
 
   // Scroll to other module cards when selected.
-  if (section !== "overview" && section !== "operations") {
+  if (
+    section !== "overview" &&
+    section !== "procurement" &&
+    section !== "operations"
+  ) {
     const target = document.getElementById(section);
 
     if (target) {
@@ -1683,7 +1695,6 @@
     }
   }
 }
-
   (async function checkWorkspaceSession() {
     const token = sessionStorage.getItem("labkeepSessionToken");
 
