@@ -1573,6 +1573,86 @@
     font-size: 20px;
   }
 }
+
+    /* =========================================
+   LABKEEP PROCUREMENT SEARCH BAR
+========================================= */
+
+.procurement-search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 62px;
+  padding: 0 19px;
+  background: #ffffff;
+
+  /* Deep blue brand border */
+  border: 2px solid #0b1f5c;
+  border-radius: 14px;
+
+  /* Subtle grey highlight */
+  box-shadow:
+    0 0 0 3px rgba(120, 130, 150, 0.13),
+    0 5px 16px rgba(11, 31, 92, 0.06);
+
+  transition: all .25s ease;
+}
+
+.procurement-search-box:focus-within {
+  border-color: #1237d8;
+  box-shadow:
+    0 0 0 4px rgba(120, 130, 150, 0.18),
+    0 0 0 6px rgba(18, 55, 216, 0.08);
+}
+
+.procurement-search-icon {
+  flex-shrink: 0;
+  color: #0b1f5c;
+  margin-right: 13px;
+}
+
+#procurementSearch {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 54px;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  box-shadow: none;
+  color: #172554;
+  font-family: 'Manrope', sans-serif;
+  font-size: 15px;
+}
+
+#procurementSearch:focus {
+  border: none;
+  outline: none;
+  box-shadow: none;
+}
+
+#procurementSearch::placeholder {
+  color: #8994a8;
+}
+
+@media (max-width: 600px) {
+  .procurement-search-box {
+    min-height: 55px;
+    padding: 0 14px;
+  }
+
+  #procurementSearch {
+    min-height: 48px;
+    font-size: 13px;
+  }
+
+  .procurement-search-icon {
+    width: 19px;
+    height: 19px;
+  }
+}
   </style>
 </head>
 
@@ -1904,13 +1984,35 @@
 
     <!-- SEARCH -->
     <div class="procurement-search-container">
-      <input
-        type="search"
-        id="procurementSearch"
-        placeholder="Search laboratory products..."
-        aria-label="Search laboratory products">
-    </div>
+  <div class="procurement-search-box">
 
+    <svg
+      class="procurement-search-icon"
+      xmlns="http://www.w3.org/2000/svg"
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true">
+
+      <circle cx="11" cy="11" r="8"></circle>
+      <path d="m21 21-4.35-4.35"></path>
+
+    </svg>
+
+    <input
+      type="search"
+      id="procurementSearch"
+      placeholder="Search laboratory products..."
+      aria-label="Search laboratory products">
+
+  </div>
+</div>
+    
     <!-- CATEGORIES -->
     <div class="procurement-section-heading">
       <h3>Browse categories</h3>
