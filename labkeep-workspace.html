@@ -1671,9 +1671,12 @@
 
       </section>
 
+      
+
       <!-- PROCUREMENT WORKSPACE -->
 <section id="procurement" class="workspace-content-section" hidden>
 
+  <!-- PROCUREMENT HEADER -->
   <div class="workspace-welcome">
     <div class="welcome-eyebrow">LABKEEP PROCUREMENT</div>
     <h2>Find the right supplies for your laboratory.</h2>
@@ -1683,109 +1686,194 @@
     </p>
   </div>
 
-  <!-- PROCUREMENT SEARCH -->
-  <div class="procurement-search-container">
-    <input
-      type="search"
-      id="procurementSearch"
-      placeholder="Search laboratory products..."
-      aria-label="Search laboratory products">
-  </div>
+  <!-- PROCUREMENT NAVIGATION -->
+  <div class="procurement-tabs">
 
-  <!-- PRODUCT CATEGORIES -->
-  <div class="procurement-section-heading">
-    <h3>Browse categories</h3>
-  </div>
-
-  <div class="procurement-categories">
-
-    <button class="procurement-category active"
-      data-category="all">
-      All Products
+    <button type="button"
+      class="procurement-tab active"
+      data-procurement-tab="browse">
+      Browse Products
     </button>
 
-    <button class="procurement-category"
-      data-category="blood-collection">
-      Blood Collection
+    <button type="button"
+      class="procurement-tab"
+      data-procurement-tab="orders">
+      My Orders
     </button>
 
-    <button class="procurement-category"
-      data-category="consumables">
-      Consumables
-    </button>
-
-    <button class="procurement-category"
-      data-category="test-kits">
-      Test Kits & Reagents
-    </button>
-
-    <button class="procurement-category"
-      data-category="microscopy">
-      Microscopy
+    <button type="button"
+      class="procurement-tab"
+      data-procurement-tab="history">
+      Purchase History
     </button>
 
   </div>
 
-  <!-- PRODUCT CATALOGUE -->
-  <div class="procurement-section-heading">
-    <div>
-      <h3>Laboratory products</h3>
-      <p>Explore products and compare available suppliers.</p>
+  <!-- BROWSE PRODUCTS -->
+  <div class="procurement-tab-content active"
+    id="procurementBrowse">
+
+    <!-- SEARCH -->
+    <div class="procurement-search-container">
+      <input
+        type="search"
+        id="procurementSearch"
+        placeholder="Search laboratory products..."
+        aria-label="Search laboratory products">
     </div>
-  </div>
 
-  <div id="procurementProductList">
+    <!-- CATEGORIES -->
+    <div class="procurement-section-heading">
+      <h3>Browse categories</h3>
+    </div>
 
-    <!-- PRODUCT CARD 1 -->
-    <article class="procurement-product-card"
-      data-category="blood-collection">
+    <div class="procurement-categories">
 
-      <div class="procurement-product-top">
+      <button type="button"
+        class="procurement-category active"
+        data-category="all">
+        All Products
+      </button>
 
-        <div class="procurement-product-image">
-          🧪
-        </div>
+      <button type="button"
+        class="procurement-category"
+        data-category="blood-collection">
+        Blood Collection
+      </button>
 
-        <div class="procurement-product-info">
-          <h4>EDTA Blood Collection Tubes</h4>
-          <p>Blood collection and haematology testing.</p>
-          <span class="supplier-count">
-            Compare available suppliers
-          </span>
-        </div>
+      <button type="button"
+        class="procurement-category"
+        data-category="consumables">
+        Consumables
+      </button>
 
+      <button type="button"
+        class="procurement-category"
+        data-category="test-kits">
+        Test Kits & Reagents
+      </button>
+
+      <button type="button"
+        class="procurement-category"
+        data-category="microscopy">
+        Microscopy
+      </button>
+
+    </div>
+
+    <!-- PRODUCT CATALOGUE -->
+    <div class="procurement-section-heading">
+      <div>
+        <h3>Laboratory products</h3>
+        <p>Explore products and compare available suppliers.</p>
       </div>
+    </div>
 
-      <div class="procurement-supplier-heading">
-        <h5>Available suppliers</h5>
-      </div>
+    <div id="procurementProductList">
 
-      <div class="procurement-supplier-list">
+      <article class="procurement-product-card"
+        data-category="blood-collection">
 
-        <div class="procurement-supplier-row">
-          <div>
-            <strong>Supplier listings coming soon</strong>
-            <p>Supplier rating and location will appear here.</p>
+        <div class="procurement-product-top">
+
+          <div class="procurement-product-image">
+            🧪
           </div>
-          <span class="supplier-price">—</span>
+
+          <div class="procurement-product-info">
+            <h4>EDTA Blood Collection Tubes</h4>
+            <p>Blood collection and haematology testing.</p>
+            <span class="supplier-count">
+              Compare available suppliers
+            </span>
+          </div>
+
         </div>
 
+        <div class="procurement-supplier-heading">
+          <h5>Available suppliers</h5>
+        </div>
+
+        <div class="procurement-supplier-list">
+
+          <div class="procurement-supplier-row">
+            <div>
+              <strong>Supplier listings coming soon</strong>
+              <p>Supplier rating and location will appear here.</p>
+            </div>
+            <span class="supplier-price">—</span>
+          </div>
+
+        </div>
+
+      </article>
+
+    </div>
+
+    <!-- EXISTING CART LINK -->
+    <div class="procurement-cart-summary">
+      <div>
+        <strong>Your Shopping Cart</strong>
+        <p>Review your selected products and submit your order.</p>
       </div>
 
-    </article>
+      <a href="./labkeep-cart.html"
+        id="viewProcurementCart">
+        View Cart
+      </a>
+    </div>
 
   </div>
 
-  <!-- CART SUMMARY -->
-  <div class="procurement-cart-summary">
-    <div>
-      <strong>Your Shopping Cart</strong>
-      <p id="procurementCartCount">0 products selected</p>
+  <!-- MY ORDERS -->
+  <div class="procurement-tab-content"
+    id="procurementOrders"
+    hidden>
+
+    <div class="procurement-section-heading">
+      <div>
+        <h3>My Orders</h3>
+        <p>Follow the progress of your laboratory orders.</p>
+      </div>
     </div>
 
-    <button type="button" id="viewProcurementCart">
-      View Cart
-    </button>
+    <div class="procurement-empty-state">
+      <div class="procurement-empty-icon">📦</div>
+      <h4>Your orders will appear here</h4>
+      <p>
+        Once you submit an order through LabKeep,
+        you will be able to track its processing,
+        dispatch and delivery status here.
+      </p>
+    </div>
+
+  </div>
+
+  <!-- PURCHASE HISTORY -->
+  <div class="procurement-tab-content"
+    id="procurementHistory"
+    hidden>
+
+    <div class="procurement-section-heading">
+      <div>
+        <h3>Purchase History</h3>
+        <p>
+          Review your previous purchases and confirm
+          the orders you have received.
+        </p>
+      </div>
+    </div>
+
+    <div class="procurement-empty-state">
+      <div class="procurement-empty-icon">📋</div>
+      <h4>Your purchase history will appear here</h4>
+      <p>
+        Your orders, purchase dates, delivery dates,
+        receipt confirmations and supplier ratings
+        will be recorded here.
+      </p>
+    </div>
+
   </div>
 
 </section>
