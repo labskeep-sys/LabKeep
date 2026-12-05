@@ -1081,6 +1081,309 @@
     height: 1600px;
   }
 }
+
+    /* =========================================
+   LABKEEP PROCUREMENT WORKSPACE
+========================================= */
+
+#procurement {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+#procurement .workspace-welcome {
+  margin-bottom: 25px;
+}
+
+.procurement-search-container {
+  width: 100%;
+  margin: 22px 0;
+}
+
+#procurementSearch {
+  width: 100%;
+  min-height: 56px;
+  padding: 0 20px;
+  border: 1px solid #dce5f5;
+  border-radius: 13px;
+  background: #ffffff;
+  color: #172554;
+  font-family: 'Manrope', sans-serif;
+  font-size: 15px;
+  outline: none;
+  box-shadow: 0 4px 15px rgba(11,31,92,.035);
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+#procurementSearch:focus {
+  border-color: #3f7cff;
+  box-shadow: 0 0 0 4px rgba(63,124,255,.10);
+}
+
+#procurementSearch::placeholder {
+  color: #91a0bb;
+}
+
+#procurement .procurement-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin: 30px 0 16px;
+}
+
+#procurement .procurement-section-heading h3 {
+  margin: 0;
+  color: #0b1f5c;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+#procurement .procurement-section-heading p {
+  margin: 6px 0 0;
+  color: #71809e;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.procurement-categories {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 25px;
+}
+
+.procurement-category {
+  padding: 11px 17px;
+  border: 1px solid #dce5f5;
+  border-radius: 30px;
+  background: #ffffff;
+  color: #526486;
+  font-family: 'Manrope', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.procurement-category:hover,
+.procurement-category.active {
+  background: #1237d8;
+  border-color: #1237d8;
+  color: #ffffff;
+}
+
+#procurementProductList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.procurement-product-card {
+  min-width: 0;
+  padding: 20px;
+  background: #ffffff;
+  border: 1px solid #e3eaf5;
+  border-radius: 17px;
+  box-shadow: 0 5px 20px rgba(17,42,100,.035);
+}
+
+.procurement-product-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #edf1f8;
+}
+
+.procurement-product-image {
+  width: 92px;
+  height: 92px;
+  min-width: 92px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  background: #f1f5ff;
+  font-size: 38px;
+}
+
+.procurement-product-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.procurement-product-info h4 {
+  margin: 3px 0 7px;
+  color: #0b1f5c;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.procurement-product-info p {
+  margin: 0 0 9px;
+  color: #71809e;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.supplier-count {
+  display: inline-block;
+  color: #1237d8;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.procurement-supplier-heading {
+  margin: 18px 0 10px;
+}
+
+.procurement-supplier-heading h5 {
+  margin: 0;
+  color: #0b1f5c;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.procurement-supplier-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.procurement-supplier-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px;
+  background: #f8faff;
+  border: 1px solid #edf1f8;
+  border-radius: 11px;
+}
+
+.procurement-supplier-row strong {
+  display: block;
+  color: #172554;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.procurement-supplier-row p {
+  margin: 5px 0 0;
+  color: #71809e;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.supplier-price {
+  color: #0b1f5c;
+  font-size: 15px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.procurement-cart-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-top: 28px;
+  padding: 20px 22px;
+  background: #ffffff;
+  border: 1px solid #dfe7f5;
+  border-radius: 15px;
+  box-shadow: 0 5px 20px rgba(17,42,100,.035);
+}
+
+.procurement-cart-summary strong {
+  color: #0b1f5c;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.procurement-cart-summary p {
+  margin: 5px 0 0;
+  color: #71809e;
+  font-size: 12px;
+}
+
+#viewProcurementCart {
+  padding: 12px 20px;
+  border: none;
+  border-radius: 10px;
+  background: #1237d8;
+  color: #ffffff;
+  font-family: 'Manrope', sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background .2s ease;
+}
+
+#viewProcurementCart:hover {
+  background: #0b1f5c;
+}
+
+/* PROCUREMENT MOBILE LAYOUT */
+
+@media (max-width: 900px) {
+  #procurementProductList {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  #procurement .workspace-welcome {
+    padding: 24px 20px;
+  }
+
+  #procurementSearch {
+    min-height: 52px;
+    font-size: 14px;
+  }
+
+  .procurement-categories {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 9px;
+    scrollbar-width: thin;
+  }
+
+  .procurement-category {
+    flex-shrink: 0;
+    font-size: 12px;
+    padding: 10px 14px;
+  }
+
+  .procurement-product-card {
+    padding: 15px;
+  }
+
+  .procurement-product-image {
+    width: 75px;
+    height: 75px;
+    min-width: 75px;
+    font-size: 32px;
+  }
+
+  .procurement-product-info h4 {
+    font-size: 15px;
+  }
+
+  .procurement-cart-summary {
+    padding: 16px;
+  }
+
+  #viewProcurementCart {
+    padding: 11px 13px;
+    font-size: 12px;
+  }
+}
   </style>
 </head>
 
