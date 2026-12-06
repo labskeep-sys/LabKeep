@@ -2855,7 +2855,12 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
   ];
 
-  selectedSet.forEach((supplier, index) => {
+  const suppliersToDisplay = selectedSet.slice(
+  0,
+  Math.random() < 0.5 ? 1 : 2
+);
+
+suppliersToDisplay.forEach((supplier, index) => {
 
     offers.push({
       name: supplier.name,
