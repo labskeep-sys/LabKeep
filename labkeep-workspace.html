@@ -3271,6 +3271,33 @@ suppliersToDisplay.forEach((supplier, index) => {
   return offers;
 }
 
+  function updateProcurementCartCount() {
+
+  let cart = [];
+
+  try {
+    cart = JSON.parse(
+      localStorage.getItem(CART_KEY)
+    ) || [];
+  } catch (error) {
+    cart = [];
+  }
+
+  const totalQuantity = cart.reduce(
+    (total, item) => total + Number(item.quantity || 0),
+    0
+  );
+
+  const countElement = document.getElementById(
+    "procurementCartCount"
+  );
+
+  if (countElement) {
+    countElement.textContent = totalQuantity;
+  }
+
+}
+  
   function addToCart(product, supplier, quantity) {
 
     if (quantity < 1) {
