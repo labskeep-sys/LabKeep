@@ -1824,13 +1824,15 @@
   min-width: 145px;
 }
 
-/* LARGER PRICE */
-#procurementProductList .supplier-price {
+/* EXTRA LARGE SUPPLIER PRICE */
+#procurementProductList .procurement-supplier-purchase .supplier-price {
+  display: block;
   color: #0b1f5c;
-  font-size: 40px;
+  font-size: 46px !important;
   font-weight: 850;
-  line-height: 1.15;
+  line-height: 1.2;
   white-space: nowrap;
+  letter-spacing: -1px;
 }
 
 /* CIRCULAR QUANTITY CONTROLS */
@@ -1930,9 +1932,9 @@
     min-width: 115px;
   }
 
-  #procurementProductList .supplier-price {
-    font-size: 30px;
-  }
+  #procurementProductList .procurement-supplier-purchase .supplier-price {
+  font-size: 38px !important;
+}
 
   #procurementProductList .procurement-quantity {
     gap: 7px;
@@ -1968,6 +1970,10 @@
     width: 100%;
     align-items: stretch;
   }
+
+  #procurementProductList .procurement-supplier-purchase .supplier-price {
+  font-size: 34px !important;
+}
 
   #procurementProductList .procurement-quantity {
     justify-content: flex-start;
