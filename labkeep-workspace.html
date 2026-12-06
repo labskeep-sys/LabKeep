@@ -1653,6 +1653,67 @@
     height: 19px;
   }
 }
+
+    /* PROCUREMENT PRODUCT GRID */
+#procurementProductList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  width: 100%;
+  align-items: start;
+}
+
+#procurementProductList .procurement-product-card {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/* PRODUCT INFORMATION BUTTON */
+.procurement-product-details {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 12px;
+  padding: 10px 16px;
+  border: 1px solid #1237d8;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #1237d8;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.procurement-product-details:hover {
+  background: #1237d8;
+  color: #ffffff;
+}
+
+/* SUPPLIER OFFER CARDS */
+.procurement-supplier-row {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 16px;
+  margin-bottom: 12px;
+  border: 1px solid #e5eaf5;
+  border-radius: 12px;
+  background: #f8fbff;
+}
+
+/* MOBILE: ONE PRODUCT PER ROW */
+@media (max-width: 768px) {
+  #procurementProductList {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  #procurementProductList .procurement-product-card {
+    width: 100%;
+  }
+}
   </style>
 </head>
 
@@ -2061,64 +2122,6 @@
     </div>
 
     <div id="procurementProductList">
-
-      <!-- PRODUCT CARD 1 -->
-      <article class="procurement-product-card"
-  data-category="blood-collection">
-
-  <div class="procurement-product-top">
-
-    <div class="procurement-product-image">
-      🧪
-    </div>
-
-    <div class="procurement-product-info">
-
-      <h4>EDTA Blood Collection Tubes</h4>
-
-      <p>
-        Used for blood collection and haematology
-        investigations.
-      </p>
-
-      <span class="supplier-count">
-        Compare available suppliers
-      </span>
-
-      <button
-        type="button"
-        class="procurement-product-details"
-        data-product="edta-tubes">
-        View Product Info →
-      </button>
-
-    </div>
-
-  </div>
-
-  <div class="procurement-supplier-heading">
-    <h5>Available suppliers</h5>
-  </div>
-
-  <div class="procurement-supplier-list">
-
-    <div class="procurement-supplier-row">
-
-      <div>
-        <strong>Supplier listings coming soon</strong>
-        <p>
-          Supplier prices, ratings and locations
-          will appear here.
-        </p>
-      </div>
-
-      <span class="supplier-price">—</span>
-
-    </div>
-
-  </div>
-
-</article>
 
     </div>
 
