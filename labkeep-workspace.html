@@ -2420,5 +2420,415 @@ window.location.replace(
 });
 </script>
 
+  <script>
+document.addEventListener("DOMContentLoaded", async function () {
+
+  const productList = document.getElementById("procurementProductList");
+  if (!productList) return;
+
+  const CART_KEY = "labkeepCart";
+
+  productList.innerHTML = `
+    <p style="padding:20px;color:#71809e;">
+      Loading laboratory products...
+    </p>
+  `;
+
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[char]);
+  }
+
+  function getPriceNumber(value) {
+    const number = Number(String(value || "").replace(/[^\d.]/g, ""));
+    return Number.isFinite(number) ? number : 0;
+  }
+
+  function formatPrice(value) {
+    return "₦" + Number(value).toLocaleString("en-NG");
+  }
+
+  function getCategory(name) {
+    const value = name.toLowerCase();
+
+    if (/edta|blood collection|heparin|fluoride|plain tube|capillary tube/.test(value)) {
+      return "blood-collection";
+    }
+
+    if (/centrifuge|microscope|micropipette|pipette|slide|coverslip/.test(value)) {
+      return "microscopy";
+    }
+
+    if (/test|strip|kit|reagent|antisera|agar|sensitivity disc/.test(value)) {
+      return "test-kits";
+    }
+
+    return "consumables";
+  }
+
+  function getSupplierDetails(card) {
+    const supplierElement = card.querySelector(".supplier");
+    if (!supplierElement) return "Supplier details unavailable";
+
+    const copy = supplierElement.cloneNode(true);
+    copy.querySelectorAll("div, span").forEach(element => element.remove());
+
+    return copy.textContent.trim() || "Supplier details unavailable";
+  }
+
+  function getRating(card) {
+    const supplierElement = card.querySelector(".supplier");
+    const ratingElement = supplierElement
+      ? supplierElement.querySelector("span")
+      : null;
+
+    return ratingElement
+      ? ratingElement.textContent.trim()
+      : "";
+  }
+
+  function createSupplierOffers(product) {
+
+    const basePrice = product.price;
+    const originalSupplier = {
+      name: product.supplier,
+      price: basePrice,
+      rating: product.rating || "Rating not yet available",
+      location: product.location,
+      verified: product.verified
+    };
+
+    return [
+      originalSupplier,
+
+      {
+        name: "Bioessentials Lab Supplier",
+        price: Math.round(basePrice * 1.05 / 50) * 50,
+        rating: "4.7/5 · 8 reviews",
+        location: "Enugu, Nigeria",
+        verified: true
+      },
+
+      {
+        name: "Standix Medical Supplies",
+        price: Math.round(basePrice * 1.08 / 50) * 50,
+        rating: "4.6/5 · 6 reviews",
+        location: "Abuja, Nigeria",
+        verified: true
+      }
+    ];
+  }
+
+  function addToCart(product, supplier, quantity) {
+
+    if (!supplier.price || supplier.price <= 0) {
+      alert("Please enter a valid supplier price.");
+      return;
+    }
+
+    let cart = [];
+
+    try {
+      cart = JSON.parse(localStorage.getItem(CART_KEY)) || [];
+    } catch (error) {
+      cart = [];
+    }
+
+    cart.push({
+      name: product.name,
+      supplier: supplier.name,
+      location: supplier.location,
+      price: supplier.price,
+      priceDisplay: formatPrice(supplier.price),
+      quantity: quantity
+    });
+
+    localStorage.setItem(CART_KEY, JSON.stringify(cart));
+
+    alert(product.name + " has been added to your cart.");
+  }
+
+  function showProductInfo(product) {
+    alert(
+      product.name +
+      "\n\n" +
+      (product.description || "Laboratory supply product.") +
+      "\n\nCompare the available supplier offers to select your preferred supplier."
+    );
+  }
+
+  try {
+
+    const response = await fetch("./labkeep-supplies.html");
+
+    if (!response.ok) {
+      throw new Error("Supplies page could not be loaded.");
+    }
+
+    const html = await response.text();
+    const parser = new DOMParser();
+    const documentSource = parser.parseFromString(html, "text/html");
+
+    const sourceCards = documentSource.querySelectorAll(".product-card");
+    const products = new Map();
+
+    sourceCards.forEach(card => {
+
+      const nameElement = card.querySelector("h3");
+      if (!nameElement) return;
+
+      const name = nameElement.textContent.trim().replace(/\s+/g, " ");
+      const image = card.querySelector("img");
+      const priceElement = card.querySelector(".product-price");
+
+      const priceDisplay = priceElement
+        ? priceElement.textContent.trim()
+        : "";
+
+      const price = getPriceNumber(priceDisplay);
+
+      const supplier = getSupplierDetails(card);
+      const rating = getRating(card);
+
+      const locationElement = card.querySelector(".location");
+      const verifiedElement = card.querySelector(".verified");
+
+      const location = locationElement
+        ? locationElement.textContent.trim().replace(/\s+/g, " ")
+        : "Location unavailable";
+
+      const verified = Boolean(verifiedElement);
+
+      const key = name.toLowerCase();
+
+      if (!products.has(key)) {
+        products.set(key, {
+          name: name,
+          image: image ? image.getAttribute("src") : "",
+          description: "",
+          category: getCategory(name),
+          offers: []
+        });
+      }
+
+      if (supplier && !products.get(key).offers.some(offer =>
+        offer.name.toLowerCase() === supplier.toLowerCase()
+      )) {
+        products.get(key).offers.push({
+          name: supplier,
+          price: price,
+          rating: rating,
+          location: location,
+          verified: verified
+        });
+      }
+
+    });
+
+    productList.innerHTML = "";
+
+    products.forEach(product => {
+
+      const firstOffer = product.offers[0];
+
+      if (!firstOffer) return;
+
+      // Add editable demonstration offers until there are three.
+      const offers = createSupplierOffers({
+        name: product.name,
+        price: firstOffer.price,
+        supplier: firstOffer.name,
+        rating: firstOffer.rating,
+        location: firstOffer.location,
+        verified: firstOffer.verified
+      });
+
+      const card = document.createElement("article");
+      card.className = "procurement-product-card";
+      card.dataset.category = product.category;
+
+      const imageHTML = product.image
+        ? `<img src="${escapeHTML(product.image)}"
+             alt="${escapeHTML(product.name)}"
+             style="width:100%;height:100%;object-fit:contain;">`
+        : `<span>🧪</span>`;
+
+      card.innerHTML = `
+        <div class="procurement-product-top">
+
+          <div class="procurement-product-image">
+            ${imageHTML}
+          </div>
+
+          <div class="procurement-product-info">
+
+            <h4>${escapeHTML(product.name)}</h4>
+
+            <p>
+              Laboratory diagnostic supply
+            </p>
+
+            <span class="supplier-count">
+              Compare ${offers.length} supplier offers
+            </span>
+
+            <button
+              type="button"
+              class="procurement-product-details">
+              View Product Info
+            </button>
+
+          </div>
+
+        </div>
+
+        <div class="procurement-supplier-heading">
+          <h5>Available suppliers</h5>
+        </div>
+
+        <div class="procurement-supplier-list"></div>
+      `;
+
+      const supplierList = card.querySelector(".procurement-supplier-list");
+
+      offers.forEach(supplier => {
+
+        const row = document.createElement("div");
+        row.className = "procurement-supplier-row";
+
+        row.innerHTML = `
+          <div class="procurement-supplier-details">
+
+            <strong>${escapeHTML(supplier.name)}</strong>
+
+            <div class="supplier-rating">
+              ${escapeHTML(supplier.rating || "Rating not yet available")}
+            </div>
+
+            <p>${escapeHTML(supplier.location)}</p>
+
+            ${supplier.verified
+              ? `<span class="supplier-verified">✓ Verified Supplier</span>`
+              : ""}
+          </div>
+
+          <div class="procurement-supplier-purchase">
+
+            <strong class="supplier-price">
+              ${formatPrice(supplier.price)}
+            </strong>
+
+            <div class="procurement-quantity">
+              <button type="button" class="quantity-minus">−</button>
+              <span class="quantity-value">1</span>
+              <button type="button" class="quantity-plus">+</button>
+            </div>
+
+            <button type="button" class="supplier-add-cart">
+              Add to Cart
+            </button>
+
+          </div>
+        `;
+
+        let quantity = 1;
+
+        const quantityDisplay = row.querySelector(".quantity-value");
+
+        row.querySelector(".quantity-minus").addEventListener("click", () => {
+          if (quantity > 1) quantity--;
+          quantityDisplay.textContent = quantity;
+        });
+
+        row.querySelector(".quantity-plus").addEventListener("click", () => {
+          quantity++;
+          quantityDisplay.textContent = quantity;
+        });
+
+        row.querySelector(".supplier-add-cart").addEventListener("click", () => {
+          addToCart(product, supplier, quantity);
+        });
+
+        supplierList.appendChild(row);
+
+      });
+
+      card.querySelector(".procurement-product-details")
+        .addEventListener("click", () => showProductInfo(product));
+
+      productList.appendChild(card);
+
+    });
+
+    // Search
+    const searchInput = document.getElementById("procurementSearch");
+
+    function filterProducts() {
+
+      const searchTerm = searchInput
+        ? searchInput.value.toLowerCase().trim()
+        : "";
+
+      const activeCategory = document.querySelector(
+        ".procurement-category.active"
+      );
+
+      const selectedCategory = activeCategory
+        ? activeCategory.dataset.category
+        : "all";
+
+      productList.querySelectorAll(".procurement-product-card").forEach(card => {
+
+        const matchesSearch = card.textContent.toLowerCase().includes(searchTerm);
+
+        const matchesCategory =
+          selectedCategory === "all" ||
+          card.dataset.category === selectedCategory;
+
+        card.style.display =
+          matchesSearch && matchesCategory ? "" : "none";
+
+      });
+    }
+
+    if (searchInput) {
+      searchInput.addEventListener("input", filterProducts);
+    }
+
+    document.querySelectorAll(".procurement-category").forEach(button => {
+
+      button.addEventListener("click", function() {
+
+        document.querySelectorAll(".procurement-category").forEach(item => {
+          item.classList.remove("active");
+        });
+
+        this.classList.add("active");
+        filterProducts();
+
+      });
+
+    });
+
+  } catch (error) {
+
+    console.error("Procurement catalogue error:", error);
+
+    productList.innerHTML = `
+      <p style="padding:20px;color:#b42318;">
+        Products could not be loaded. Please refresh the page.
+      </p>
+    `;
+
+  }
+
+});
+</script>
+
 </body>
 </html>
