@@ -2840,18 +2840,249 @@ document.addEventListener("DOMContentLoaded", async function () {
 
 const procurementProductInfo = {
 
+  "hepatitis c virus (hcv) test strips": {
+    name: "Hepatitis C Virus (HCV) Test Strips",
+    use: "Used for screening human samples for antibodies against the Hepatitis C virus.",
+    description: "Rapid diagnostic test strips designed to detect antibodies to HCV. Results should be interpreted according to the manufacturer's instructions. Reactive screening results require appropriate follow-up testing.",
+    packaging: "Confirm pack size with supplier"
+  },
+
+  "10ml sterile syringes": {
+    name: "10ml Sterile Syringes",
+    use: "Used for measuring and transferring liquid samples and reagents, and for other appropriate laboratory procedures.",
+    description: "Sterile, single-use 10ml syringes designed for controlled measurement and transfer of liquids.",
+    packaging: "Pack size to be confirmed with supplier"
+  },
+
+  "flouride-oxalate vaccum blood collection tubes": {
+    name: "Fluoride-Oxalate Vacuum Blood Collection Tubes",
+    use: "Used for collecting blood samples for glucose testing and other investigations requiring fluoride-oxalate anticoagulant.",
+    description: "Blood collection tubes containing fluoride and oxalate additives. Fluoride helps inhibit glycolysis, while oxalate acts as an anticoagulant.",
+    packaging: "Confirm pack size with supplier"
+  },
+
+  "centrifuge 6 place": {
+    name: "Centrifuge – 6 Place",
+    use: "Used to separate components of laboratory samples by centrifugal force.",
+    description: "A six-place laboratory centrifuge designed to accommodate compatible sample tubes for routine sample separation.",
+    packaging: "1 unit"
+  },
+
+  "binocular microscope": {
+    name: "Binocular Microscope",
+    use: "Used for microscopic examination of blood films, urine sediments, microorganisms and other laboratory specimens.",
+    description: "An optical laboratory microscope featuring two eyepieces for viewing magnified specimens during routine microscopy.",
+    packaging: "1 unit"
+  },
+
+  "nitrile examination gloves": {
+    name: "Nitrile Examination Gloves",
+    use: "Used for hand protection during specimen handling and routine laboratory procedures.",
+    description: "Disposable examination gloves made from nitrile material, providing a protective barrier during appropriate laboratory activities.",
+    packaging: "Confirm quantity per pack with supplier"
+  },
+
+  "5 ml syringes (pack)": {
+    name: "5ml Syringes",
+    use: "Used for measuring and transferring liquids during appropriate laboratory and clinical procedures.",
+    description: "Sterile, single-use 5ml syringes designed for controlled liquid measurement and transfer.",
+    packaging: "Pack size to be confirmed with supplier"
+  },
+
+  "2 ml syringes (pack)": {
+    name: "2ml Syringes",
+    use: "Used for measuring and transferring small volumes of liquids.",
+    description: "Sterile, single-use 2ml syringes suitable for procedures requiring smaller-volume measurement and transfer.",
+    packaging: "Pack size to be confirmed with supplier"
+  },
+
   "edta vaccum blood collection tubes": {
     name: "EDTA Vacuum Blood Collection Tubes",
-    use: "Used for collecting blood samples for haematological investigations.",
-    description: "Anticoagulant-treated blood collection tubes containing EDTA to prevent blood clotting and preserve blood cells for laboratory analysis.",
-    packaging: "Pack of 100 tubes"
+    use: "Used for collecting blood samples for haematological investigations, including full blood count.",
+    description: "Vacuum blood collection tubes containing EDTA anticoagulant, which helps prevent clotting and preserve blood cell morphology for appropriate haematological analysis.",
+    packaging: "Confirm pack size with supplier"
   },
 
   "edta blood collection bottles (non-vaccum)": {
     name: "EDTA Blood Collection Bottles (Non-Vacuum)",
-    use: "Used for collecting blood samples for haematological investigations.",
-    description: "Non-vacuum blood collection bottles containing EDTA anticoagulant.",
-    packaging: "Pack of 100 bottles"
+    use: "Used for collecting and preserving blood samples for haematological investigations.",
+    description: "Non-vacuum blood collection containers containing EDTA anticoagulant to prevent blood clotting.",
+    packaging: "Confirm pack size with supplier"
+  },
+
+  "plain blood collection tubes (non-vaccum)": {
+    name: "Plain Blood Collection Tubes (Non-Vacuum)",
+    use: "Used for collecting blood samples for investigations requiring serum.",
+    description: "Non-vacuum blood collection tubes without anticoagulant additives. Blood is allowed to clot before serum separation.",
+    packaging: "Confirm pack size with supplier"
+  },
+
+  "fluoride oxalate bottles (non-vaccum)": {
+    name: "Fluoride-Oxalate Bottles (Non-Vacuum)",
+    use: "Used for collecting blood samples for glucose investigations and other appropriate tests requiring fluoride-oxalate.",
+    description: "Non-vacuum blood collection containers containing fluoride and oxalate additives to help preserve glucose by inhibiting glycolysis and preventing clot formation.",
+    packaging: "Confirm pack size with supplier"
+  },
+
+  "lithium heparin blood collection tubes (non-vaccum)": {
+    name: "Lithium Heparin Blood Collection Tubes (Non-Vacuum)",
+    use: "Used for collecting blood samples for appropriate plasma-based biochemical investigations.",
+    description: "Non-vacuum blood collection tubes containing lithium heparin anticoagulant to prevent blood clotting and facilitate plasma separation.",
+    packaging: "Confirm pack size with supplier"
+  },
+
+  "disposable hand gloves (pack)": {
+    name: "Disposable Hand Gloves",
+    use: "Used to provide hand protection during routine laboratory work, specimen handling and cleaning procedures.",
+    description: "Disposable protective gloves intended for single-use laboratory and general examination activities.",
+    packaging: "Confirm quantity per pack with supplier"
+  },
+
+  "heparinized capillary tubes": {
+    name: "Heparinized Capillary Tubes",
+    use: "Used for collecting small blood samples for appropriate microhaematocrit and capillary blood procedures.",
+    description: "Small-bore capillary tubes treated with heparin to reduce blood clotting during sample collection and handling.",
+    packaging: "Confirm pack size with supplier"
+  },
+
+  "combi-9 urinalysis test strips": {
+    name: "Combi-9 Urinalysis Test Strips",
+    use: "Used for screening urine samples for multiple chemical parameters.",
+    description: "Multi-parameter urine reagent strips designed to assess selected urine characteristics. The exact parameters and interpretation should follow the manufacturer's instructions.",
+    packaging: "Confirm number of strips per container with supplier"
+  },
+
+  "micropipette (500 microlitre)": {
+    name: "Micropipette (500 Microlitre)",
+    use: "Used for accurately measuring and transferring liquid volumes up to 500 microlitres, within the instrument's specified operating range.",
+    description: "A laboratory liquid-handling instrument designed for precise measurement and transfer of small liquid volumes.",
+    packaging: "1 unit"
+  },
+
+  "pipette tips (1000 tips)": {
+    name: "Pipette Tips",
+    use: "Used with compatible micropipettes for accurate transfer of measured liquid volumes.",
+    description: "Disposable tips designed to fit compatible micropipettes and support accurate sample and reagent handling.",
+    packaging: "1,000 tips"
+  },
+
+  "sterile swab sticks (pack)": {
+    name: "Sterile Swab Sticks",
+    use: "Used for collecting specimens from appropriate body sites and surfaces for laboratory investigations.",
+    description: "Sterile specimen collection swabs designed for sample collection and transfer using appropriate collection procedures.",
+    packaging: "Confirm number of swabs per pack with supplier"
+  },
+
+  "universal sample containers": {
+    name: "Universal Sample Containers",
+    use: "Used for collecting, storing and transporting suitable laboratory specimens.",
+    description: "General-purpose specimen containers designed for sample collection and handling. Container specifications should be checked for the intended specimen type.",
+    packaging: "Individual container; confirm available sizes with supplier"
+  },
+
+  "microscope slides & coverslips": {
+    name: "Microscope Slides & Coverslips",
+    use: "Used for preparing and mounting specimens for microscopic examination.",
+    description: "Glass microscope slides provide a surface for specimen preparation, while coverslips are placed over specimens for microscopy.",
+    packaging: "Confirm slide and coverslip quantities with supplier"
+  },
+
+  "methylated spirit (4 litres)": {
+    name: "Methylated Spirit",
+    use: "Used for appropriate cleaning and disinfection applications in laboratory settings, subject to local safety procedures.",
+    description: "An alcohol-based preparation. Its composition, intended use and safety precautions should be checked on the supplier's product label.",
+    packaging: "4 litres"
+  },
+
+  "blood lancets": {
+    name: "Blood Lancets",
+    use: "Used for obtaining small capillary blood samples, commonly during blood glucose testing.",
+    description: "Small single-use puncture devices designed for capillary blood collection.",
+    packaging: "Confirm quantity per pack with supplier"
+  },
+
+  "blood glucose test strips": {
+    name: "Blood Glucose Test Strips",
+    use: "Used with compatible blood glucose meters to measure glucose levels in blood samples.",
+    description: "Disposable reagent strips designed for use with a specified compatible glucose monitoring device. Meter compatibility is important.",
+    packaging: "Confirm number of strips per pack with supplier"
+  },
+
+  "widal test kit": {
+    name: "Widal Test Kit",
+    use: "Used for serological testing for antibodies associated with Salmonella Typhi and Salmonella Paratyphi.",
+    description: "A serological agglutination test kit used in the investigation of enteric fever. Results require clinical correlation and should be interpreted with appropriate caution.",
+    packaging: "Confirm kit configuration with supplier"
+  },
+
+  "determine hiv 1 & 2 test kit (pack)": {
+    name: "Determine HIV 1 & 2 Test Kit",
+    use: "Used for screening for HIV-1 and HIV-2 antibodies, according to the manufacturer's intended use.",
+    description: "A rapid HIV diagnostic test kit. Testing must follow the applicable national testing algorithm and manufacturer's instructions.",
+    packaging: "Confirm number of tests per pack with supplier"
+  },
+
+  "hbsag test strips (pack)": {
+    name: "HBsAg Test Strips",
+    use: "Used for screening human samples for hepatitis B surface antigen.",
+    description: "Rapid diagnostic test strips designed to detect HBsAg. Results should be interpreted according to the manufacturer's instructions and appropriate testing guidelines.",
+    packaging: "Confirm number of tests per pack with supplier"
+  },
+
+  "vdrl test strips (pack)": {
+    name: "VDRL Test Strips",
+    use: "Used for screening for non-treponemal antibodies associated with syphilis.",
+    description: "A syphilis screening product. Confirm the actual test method and specimen requirements from the manufacturer's product instructions before use.",
+    packaging: "Confirm number of tests per pack with supplier"
+  },
+
+  "pregnancy test strips (pack)": {
+    name: "Pregnancy Test Strips",
+    use: "Used for qualitative detection of human chorionic gonadotropin (hCG) in urine.",
+    description: "Rapid immunochromatographic test strips designed to detect hCG, a hormone associated with pregnancy.",
+    packaging: "Confirm number of strips per pack with supplier"
+  },
+
+  "helicobacter pylori (h. pylori) rapid test strip": {
+    name: "Helicobacter pylori (H. pylori) Rapid Test Strip",
+    use: "Used for screening for H. pylori using the specimen type specified by the manufacturer.",
+    description: "A rapid diagnostic test product for detecting H. pylori markers. Confirm whether the particular product detects antibodies or antigen and check its specimen requirements.",
+    packaging: "Confirm pack size with supplier"
+  },
+
+  "antisera a, b, ab, and d": {
+    name: "Antisera A, B, AB and D",
+    use: "Used for ABO and Rh(D) blood grouping by agglutination methods.",
+    description: "Blood grouping reagents used to detect corresponding red cell antigens during routine blood group testing.",
+    packaging: "Confirm bottle sizes and set configuration with supplier"
+  },
+
+  "antibiotic sensitivity discs": {
+    name: "Antibiotic Sensitivity Discs",
+    use: "Used in antimicrobial susceptibility testing to assess bacterial susceptibility to selected antibiotics.",
+    description: "Antibiotic-impregnated discs used in disc diffusion susceptibility testing on suitable culture media under standardised conditions.",
+    packaging: "Confirm number of discs and antibiotic selection with supplier"
+  },
+
+  "nutrient agar (100g)": {
+    name: "Nutrient Agar",
+    use: "Used as a general-purpose culture medium for cultivating non-fastidious microorganisms.",
+    description: "A general-purpose solid culture medium used for routine cultivation of suitable bacteria in microbiology laboratories.",
+    packaging: "100g"
+  },
+
+  "sabouraud dextrose agar (100g)": {
+    name: "Sabouraud Dextrose Agar",
+    use: "Used primarily for the cultivation and isolation of fungi, including yeasts and moulds.",
+    description: "A culture medium commonly used in mycology for fungal isolation and cultivation.",
+    packaging: "100g"
+  },
+
+  "sterile petri dishes (20 pcs)": {
+    name: "Sterile Petri Dishes",
+    use: "Used for holding solid culture media during microbial cultivation and isolation.",
+    description: "Sterile shallow laboratory dishes designed for microbiological culture work.",
+    packaging: "20 pieces"
   }
 
 };
