@@ -3839,6 +3839,22 @@ ${supplier.verified
 
   }
 
+  // Keep cart badge synchronised
+window.addEventListener("storage", function(event) {
+  if (event.key === CART_KEY) {
+    updateProcurementCartCount();
+  }
+});
+
+// Update when returning to Procurement
+window.addEventListener("pageshow", function() {
+  updateProcurementCartCount();
+});
+
+window.addEventListener("focus", function() {
+  updateProcurementCartCount();
+});
+
   updateProcurementCartCount();
 
 });
