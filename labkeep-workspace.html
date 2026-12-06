@@ -2686,6 +2686,25 @@ document.addEventListener("DOMContentLoaded", async function () {
 
   const CART_KEY = "labkeepCart";
 
+  // MANUALLY CONTROLLED SUPPLIER RATINGS
+  const manualRatings = {
+    "johneks supplies": "★★★★★ 4.8/5 · 12 reviews"
+  };
+
+  // GENERIC SUPPLIER PROFILES TO EDIT LATER
+  const additionalSuppliers = [
+    {
+      name: "Bioessentials Lab Supplier",
+      priceMultiplier: 1.05,
+      location: "Enugu, Nigeria"
+    },
+    {
+      name: "Standix Medical Supplies",
+      priceMultiplier: 1.08,
+      location: "Abuja, Nigeria"
+    }
+  ];
+
   productList.innerHTML = `
     <p style="padding:20px;color:#71809e;">
       Loading laboratory products...
@@ -2703,7 +2722,10 @@ document.addEventListener("DOMContentLoaded", async function () {
   }
 
   function getPriceNumber(value) {
-    const number = Number(String(value || "").replace(/[^\d.]/g, ""));
+    const number = Number(
+      String(value || "").replace(/[^\d.]/g, "")
+    );
+
     return Number.isFinite(number) ? number : 0;
   }
 
@@ -2731,58 +2753,81 @@ document.addEventListener("DOMContentLoaded", async function () {
 
   function getSupplierDetails(card) {
     const supplierElement = card.querySelector(".supplier");
-    if (!supplierElement) return "Supplier details unavailable";
+
+    if (!supplierElement) {
+      return "Supplier details unavailable";
+    }
 
     const copy = supplierElement.cloneNode(true);
-    copy.querySelectorAll("div, span").forEach(element => element.remove());
+
+    copy.querySelectorAll("div, span").forEach(element => {
+      element.remove();
+    });
 
     return copy.textContent.trim() || "Supplier details unavailable";
   }
 
-  function getRating(card) {
-    const supplierElement = card.querySelector(".supplier");
-    const ratingElement = supplierElement
-      ? supplierElement.querySelector("span")
-      : null;
+  function getRating(card, supplierName) {
+
+    const manualRating = manualRatings[
+      supplierName.toLowerCase()
+    ];
+
+    if (manualRating) return manualRating;
+
+    const ratingElement =
+      card.querySelector(".supplier span") ||
+      card.querySelector(".supplier + div span");
 
     return ratingElement
       ? ratingElement.textContent.trim()
       : "";
   }
 
-  function createSupplierOffers(product) {
+  // CREATE TWO OR THREE OFFERS PER PRODUCT
+  function createSupplierOffers(product, productIndex) {
 
-    const basePrice = product.price;
-    const originalSupplier = {
-      name: product.supplier,
-      price: basePrice,
-      rating: product.rating || "Rating not yet available",
-      location: product.location,
-      verified: product.verified
-    };
+    const offers = product.offers.map(offer => ({
+      ...offer
+    }));
 
-    return [
-      originalSupplier,
+    // Alternate between two and three offers.
+    const desiredCount =
+      productIndex % 3 === 0 ? 2 : 3;
 
-      {
-        name: "Bioessentials Lab Supplier",
-        price: Math.round(basePrice * 1.05 / 50) * 50,
-        rating: "4.7/5 · 8 reviews",
-        location: "Enugu, Nigeria",
-        verified: true
-      },
+    additionalSuppliers.forEach((supplier, index) => {
 
-      {
-        name: "Standix Medical Supplies",
-        price: Math.round(basePrice * 1.08 / 50) * 50,
-        rating: "4.6/5 · 6 reviews",
-        location: "Abuja, Nigeria",
-        verified: true
-      }
-    ];
+      if (offers.length >= desiredCount) return;
+
+      const alreadyExists = offers.some(offer =>
+        offer.name.toLowerCase() === supplier.name.toLowerCase()
+      );
+
+      if (alreadyExists) return;
+
+      const basePrice = product.offers[0].price;
+
+      offers.push({
+        name: supplier.name,
+        price: Math.round(
+          basePrice * supplier.priceMultiplier / 50
+        ) * 50,
+        rating: "",
+        location: supplier.location,
+        verified: false
+      });
+
+    });
+
+    return offers;
   }
 
   function addToCart(product, supplier, quantity) {
+
+    if (quantity < 1) {
+      alert("Please select a quantity before adding to cart.");
+      return;
+    }
 
     if (!supplier.price || supplier.price <= 0) {
       alert("Please enter a valid supplier price.");
@@ -2792,7 +2837,9 @@ document.addEventListener("DOMContentLoaded", async function () {
     let cart = [];
 
     try {
-      cart = JSON.parse(localStorage.getItem(CART_KEY)) || [];
+      cart = JSON.parse(
+        localStorage.getItem(CART_KEY)
+      ) || [];
     } catch (error) {
       cart = [];
     }
@@ -2806,18 +2853,23 @@ document.addEventListener("DOMContentLoaded", async function () {
       quantity: quantity
     });
 
-    localStorage.setItem(CART_KEY, JSON.stringify(cart));
+    localStorage.setItem(
+      CART_KEY,
+      JSON.stringify(cart)
+    );
 
     alert(product.name + " has been added to your cart.");
   }
 
   function showProductInfo(product) {
+
     alert(
       product.name +
       "\n\n" +
-      (product.description || "Laboratory supply product.") +
-      "\n\nCompare the available supplier offers to select your preferred supplier."
+      (product.description || "Laboratory diagnostic supply.") +
+      "\n\nCompare available suppliers to select your preferred offer."
     );
+
   }
 
   try {
@@ -2830,9 +2882,15 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     const html = await response.text();
     const parser = new DOMParser();
-    const documentSource = parser.parseFromString(html, "text/html");
 
-    const sourceCards = documentSource.querySelectorAll(".product-card");
+    const documentSource = parser.parseFromString(
+      html,
+      "text/html"
+    );
+
+    const sourceCards =
+      documentSource.querySelectorAll(".product-card");
+
     const products = new Map();
 
     sourceCards.forEach(card => {
@@ -2840,7 +2898,10 @@ document.addEventListener("DOMContentLoaded", async function () {
       const nameElement = card.querySelector("h3");
       if (!nameElement) return;
 
-      const name = nameElement.textContent.trim().replace(/\s+/g, " ");
+      const name = nameElement.textContent
+        .trim()
+        .replace(/\s+/g, " ");
+
       const image = card.querySelector("img");
       const priceElement = card.querySelector(".product-price");
 
@@ -2851,7 +2912,7 @@ document.addEventListener("DOMContentLoaded", async function () {
       const price = getPriceNumber(priceDisplay);
 
       const supplier = getSupplierDetails(card);
-      const rating = getRating(card);
+      const rating = getRating(card, supplier);
 
       const locationElement = card.querySelector(".location");
       const verifiedElement = card.querySelector(".verified");
@@ -2865,6 +2926,7 @@ document.addEventListener("DOMContentLoaded", async function () {
       const key = name.toLowerCase();
 
       if (!products.has(key)) {
+
         products.set(key, {
           name: name,
           image: image ? image.getAttribute("src") : "",
@@ -2872,41 +2934,50 @@ document.addEventListener("DOMContentLoaded", async function () {
           category: getCategory(name),
           offers: []
         });
+
       }
 
-      if (supplier && !products.get(key).offers.some(offer =>
-        offer.name.toLowerCase() === supplier.toLowerCase()
-      )) {
-        products.get(key).offers.push({
+      const product = products.get(key);
+
+      // Avoid duplicate supplier listings.
+      if (
+        supplier &&
+        !product.offers.some(offer =>
+          offer.name.toLowerCase() === supplier.toLowerCase()
+        )
+      ) {
+
+        product.offers.push({
           name: supplier,
           price: price,
           rating: rating,
           location: location,
           verified: verified
         });
+
       }
 
     });
 
     productList.innerHTML = "";
 
+    let productIndex = 0;
+
     products.forEach(product => {
 
       const firstOffer = product.offers[0];
 
-      if (!firstOffer) return;
+      if (!firstOffer || firstOffer.price <= 0) return;
 
-      // Add editable demonstration offers until there are three.
-      const offers = createSupplierOffers({
-        name: product.name,
-        price: firstOffer.price,
-        supplier: firstOffer.name,
-        rating: firstOffer.rating,
-        location: firstOffer.location,
-        verified: firstOffer.verified
-      });
+      const offers = createSupplierOffers(
+        product,
+        productIndex
+      );
+
+      productIndex++;
 
       const card = document.createElement("article");
+
       card.className = "procurement-product-card";
       card.dataset.category = product.category;
 
@@ -2927,13 +2998,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
             <h4>${escapeHTML(product.name)}</h4>
 
-            <p>
-              Laboratory diagnostic supply
-            </p>
-
-            <span class="supplier-count">
-              Compare ${offers.length} supplier offers
-            </span>
+            <p>Laboratory diagnostic supply</p>
 
             <button
               type="button"
@@ -2952,12 +3017,18 @@ document.addEventListener("DOMContentLoaded", async function () {
         <div class="procurement-supplier-list"></div>
       `;
 
-      const supplierList = card.querySelector(".procurement-supplier-list");
+      const supplierList = card.querySelector(
+        ".procurement-supplier-list"
+      );
 
       offers.forEach(supplier => {
 
         const row = document.createElement("div");
+
         row.className = "procurement-supplier-row";
+
+        const ratingText =
+          supplier.rating || "Rating not yet available";
 
         row.innerHTML = `
           <div class="procurement-supplier-details">
@@ -2965,7 +3036,7 @@ document.addEventListener("DOMContentLoaded", async function () {
             <strong>${escapeHTML(supplier.name)}</strong>
 
             <div class="supplier-rating">
-              ${escapeHTML(supplier.rating || "Rating not yet available")}
+              ${escapeHTML(ratingText)}
             </div>
 
             <p>${escapeHTML(supplier.location)}</p>
@@ -2982,34 +3053,66 @@ document.addEventListener("DOMContentLoaded", async function () {
             </strong>
 
             <div class="procurement-quantity">
-              <button type="button" class="quantity-minus">−</button>
-              <span class="quantity-value">1</span>
-              <button type="button" class="quantity-plus">+</button>
+
+              <button
+                type="button"
+                class="quantity-minus"
+                aria-label="Decrease quantity">−</button>
+
+              <span class="quantity-value">0</span>
+
+              <button
+                type="button"
+                class="quantity-plus"
+                aria-label="Increase quantity">+</button>
+
             </div>
 
-            <button type="button" class="supplier-add-cart">
+            <button
+              type="button"
+              class="supplier-add-cart">
               Add to Cart
             </button>
 
           </div>
         `;
 
-        let quantity = 1;
+        let quantity = 0;
 
-        const quantityDisplay = row.querySelector(".quantity-value");
+        const quantityDisplay =
+          row.querySelector(".quantity-value");
 
-        row.querySelector(".quantity-minus").addEventListener("click", () => {
-          if (quantity > 1) quantity--;
+        const minusButton =
+          row.querySelector(".quantity-minus");
+
+        const plusButton =
+          row.querySelector(".quantity-plus");
+
+        const addButton =
+          row.querySelector(".supplier-add-cart");
+
+        minusButton.addEventListener("click", () => {
+
+          if (quantity > 0) {
+            quantity--;
+          }
+
           quantityDisplay.textContent = quantity;
+
         });
 
-        row.querySelector(".quantity-plus").addEventListener("click", () => {
+        plusButton.addEventListener("click", () => {
+
           quantity++;
+
           quantityDisplay.textContent = quantity;
+
         });
 
-        row.querySelector(".supplier-add-cart").addEventListener("click", () => {
+        addButton.addEventListener("click", () => {
+
           addToCart(product, supplier, quantity);
+
         });
 
         supplierList.appendChild(row);
@@ -3017,14 +3120,18 @@ document.addEventListener("DOMContentLoaded", async function () {
       });
 
       card.querySelector(".procurement-product-details")
-        .addEventListener("click", () => showProductInfo(product));
+        .addEventListener("click", () => {
+          showProductInfo(product);
+        });
 
       productList.appendChild(card);
 
     });
 
-    // Search
-    const searchInput = document.getElementById("procurementSearch");
+    // SEARCH PRODUCTS
+    const searchInput = document.getElementById(
+      "procurementSearch"
+    );
 
     function filterProducts() {
 
@@ -3040,9 +3147,12 @@ document.addEventListener("DOMContentLoaded", async function () {
         ? activeCategory.dataset.category
         : "all";
 
-      productList.querySelectorAll(".procurement-product-card").forEach(card => {
+      productList.querySelectorAll(
+        ".procurement-product-card"
+      ).forEach(card => {
 
-        const matchesSearch = card.textContent.toLowerCase().includes(searchTerm);
+        const matchesSearch =
+          card.textContent.toLowerCase().includes(searchTerm);
 
         const matchesCategory =
           selectedCategory === "all" ||
@@ -3052,21 +3162,27 @@ document.addEventListener("DOMContentLoaded", async function () {
           matchesSearch && matchesCategory ? "" : "none";
 
       });
+
     }
 
     if (searchInput) {
       searchInput.addEventListener("input", filterProducts);
     }
 
-    document.querySelectorAll(".procurement-category").forEach(button => {
+    document.querySelectorAll(
+      ".procurement-category"
+    ).forEach(button => {
 
       button.addEventListener("click", function() {
 
-        document.querySelectorAll(".procurement-category").forEach(item => {
+        document.querySelectorAll(
+          ".procurement-category"
+        ).forEach(item => {
           item.classList.remove("active");
         });
 
         this.classList.add("active");
+
         filterProducts();
 
       });
