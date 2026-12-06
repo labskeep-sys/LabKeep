@@ -3064,11 +3064,37 @@ productIndex++;
               ${escapeHTML(ratingText)}
             </div>
 
-            <p>${escapeHTML(supplier.location)}</p>
+           <p class="supplier-location">
+  <svg xmlns="http://www.w3.org/2000/svg"
+    width="16" height="16"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round">
+    <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/>
+    <circle cx="12" cy="10" r="2.5"/>
+  </svg>
+  ${escapeHTML(supplier.location)}
+</p>
 
-            ${supplier.verified
-              ? `<span class="supplier-verified">✓ Verified Supplier</span>`
-              : ""}
+${supplier.verified
+  ? `<span class="supplier-verified">
+      <svg xmlns="http://www.w3.org/2000/svg"
+        width="16" height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/>
+        <path d="m9 12 2 2 4-4"/>
+      </svg>
+      Verified Supplier
+    </span>`
+  : ""}
           </div>
 
           <div class="procurement-supplier-purchase">
