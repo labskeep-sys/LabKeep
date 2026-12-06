@@ -1654,7 +1654,11 @@
   }
 }
 
-    /* PROCUREMENT PRODUCT GRID */
+    /* =====================================
+   LABKEEP PROCUREMENT MARKETPLACE
+===================================== */
+
+/* TWO PRODUCTS ON DESKTOP */
 #procurementProductList {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1666,17 +1670,71 @@
 #procurementProductList .procurement-product-card {
   width: 100%;
   min-width: 0;
+  padding: 22px;
   box-sizing: border-box;
 }
 
-/* PRODUCT INFORMATION BUTTON */
+/* LARGER PRODUCT IMAGE */
+#procurementProductList .procurement-product-image {
+  width: 155px;
+  height: 155px;
+  min-width: 155px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+#procurementProductList .procurement-product-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 8px;
+}
+
+#procurementProductList .procurement-product-top {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 22px;
+}
+
+/* PRODUCT INFORMATION */
+#procurementProductList .procurement-product-info {
+  flex: 1;
+  min-width: 0;
+}
+
+#procurementProductList .procurement-product-info h4 {
+  font-size: 19px;
+  font-weight: 750;
+  line-height: 1.4;
+  color: #0b1f5c;
+  margin: 0 0 8px;
+}
+
+#procurementProductList .procurement-product-info p {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #71809e;
+}
+
+/* REMOVE COMPARE TEXT */
+#procurementProductList .supplier-count {
+  display: none;
+}
+
+/* VIEW PRODUCT INFO BUTTON */
 .procurement-product-details {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin-top: 12px;
+  margin-top: 8px;
   padding: 10px 16px;
-  border: 1px solid #1237d8;
+  border: 1.5px solid #1237d8;
   border-radius: 9px;
   background: #ffffff;
   color: #1237d8;
@@ -1684,7 +1742,7 @@
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease;
+  transition: all 0.2s ease;
 }
 
 .procurement-product-details:hover {
@@ -1692,26 +1750,225 @@
   color: #ffffff;
 }
 
-/* SUPPLIER OFFER CARDS */
-.procurement-supplier-row {
-  box-sizing: border-box;
+/* SUPPLIER HEADING */
+#procurementProductList .procurement-supplier-heading {
+  border-top: 1px solid #e7ecf5;
+  padding-top: 18px;
+  margin-top: 18px;
+  margin-bottom: 14px;
+}
+
+#procurementProductList .procurement-supplier-heading h5 {
+  font-size: 17px;
+  font-weight: 750;
+  color: #0b1f5c;
+  margin: 0;
+}
+
+/* DARK SUPPLIER OFFER CARDS */
+#procurementProductList .procurement-supplier-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
   width: 100%;
-  padding: 16px;
-  margin-bottom: 12px;
-  border: 1px solid #e5eaf5;
-  border-radius: 12px;
-  background: #f8fbff;
+  padding: 18px;
+  margin-bottom: 13px;
+  border: 1px solid #303030;
+  border-radius: 15px;
+  background: #242424;
+  color: #ffffff;
+  box-sizing: border-box;
+}
+
+/* SUPPLIER INFORMATION */
+#procurementProductList .procurement-supplier-details {
+  flex: 1;
+  min-width: 0;
+}
+
+#procurementProductList .procurement-supplier-details strong {
+  display: block;
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 750;
+  margin-bottom: 7px;
+}
+
+#procurementProductList .supplier-rating {
+  color: #e5aa35;
+  font-size: 14px;
+  line-height: 1.5;
+  margin-bottom: 8px;
+}
+
+#procurementProductList .procurement-supplier-details p {
+  color: #c1c1c1;
+  font-size: 13px;
+  margin: 5px 0;
+}
+
+#procurementProductList .supplier-verified {
+  display: inline-block;
+  color: #a9d7b4;
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+/* PRICE, QUANTITY AND CART */
+#procurementProductList .procurement-supplier-purchase {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+  min-width: 145px;
+}
+
+#procurementProductList .supplier-price {
+  color: #ffffff;
+  font-size: 25px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* CIRCULAR QUANTITY CONTROLS */
+#procurementProductList .procurement-quantity {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+#procurementProductList .procurement-quantity button {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  border: none;
+  border-radius: 50%;
+  background: #414141;
+  color: #ffffff;
+  font-size: 22px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#procurementProductList .procurement-quantity button:hover {
+  background: #555555;
+}
+
+#procurementProductList .quantity-value {
+  color: #ffffff;
+  font-size: 19px;
+  font-weight: 700;
+  min-width: 18px;
+  text-align: center;
+}
+
+/* DEEP BLUE ADD TO CART BUTTON */
+#procurementProductList .supplier-add-cart {
+  width: 100%;
+  min-height: 43px;
+  padding: 11px 14px;
+  border: 1.5px solid #1237d8;
+  border-radius: 9px;
+  background: #1237d8;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+#procurementProductList .supplier-add-cart:hover {
+  background: #ffffff;
+  color: #1237d8;
+  border-color: #1237d8;
 }
 
 /* MOBILE: ONE PRODUCT PER ROW */
 @media (max-width: 768px) {
+
   #procurementProductList {
     grid-template-columns: minmax(0, 1fr);
     gap: 18px;
   }
 
   #procurementProductList .procurement-product-card {
+    padding: 16px;
+  }
+
+  #procurementProductList .procurement-product-image {
+    width: 115px;
+    height: 115px;
+    min-width: 115px;
+  }
+
+  #procurementProductList .procurement-product-top {
+    gap: 13px;
+  }
+
+  #procurementProductList .procurement-product-info h4 {
+    font-size: 16px;
+  }
+
+  #procurementProductList .procurement-supplier-row {
+    padding: 14px;
+    gap: 9px;
+  }
+
+  #procurementProductList .procurement-supplier-details strong {
+    font-size: 15px;
+  }
+
+  #procurementProductList .procurement-supplier-purchase {
+    min-width: 115px;
+  }
+
+  #procurementProductList .supplier-price {
+    font-size: 21px;
+  }
+
+  #procurementProductList .procurement-quantity {
+    gap: 7px;
+  }
+
+  #procurementProductList .procurement-quantity button {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+  }
+
+  #procurementProductList .supplier-add-cart {
+    font-size: 12px;
+    padding: 10px 7px;
+  }
+}
+
+/* VERY SMALL MOBILE SCREENS */
+@media (max-width: 380px) {
+
+  #procurementProductList .procurement-product-image {
+    width: 95px;
+    height: 95px;
+    min-width: 95px;
+  }
+
+  #procurementProductList .procurement-supplier-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  #procurementProductList .procurement-supplier-purchase {
     width: 100%;
+    align-items: stretch;
+  }
+
+  #procurementProductList .procurement-quantity {
+    justify-content: flex-start;
   }
 }
   </style>
