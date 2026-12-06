@@ -2990,12 +2990,16 @@ products.forEach(product => {
 
       if (!firstOffer || firstOffer.price <= 0) return;
 
-      const offers = createSupplierOffers(
-        product,
-        productIndex
-      );
+      const offers = createSupplierOffers({
+  name: product.name,
+  price: firstOffer.price,
+  supplier: firstOffer.name,
+  rating: firstOffer.rating,
+  location: firstOffer.location,
+  verified: firstOffer.verified
+}, productIndex);
 
-      productIndex++;
+productIndex++;
 
       const card = document.createElement("article");
 
