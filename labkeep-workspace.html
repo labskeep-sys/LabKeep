@@ -1827,8 +1827,9 @@
 /* LARGER PRICE */
 #procurementProductList .supplier-price {
   color: #0b1f5c;
-  font-size: 30px;
+  font-size: 40px;
   font-weight: 850;
+  line-height: 1.15;
   white-space: nowrap;
 }
 
@@ -1930,7 +1931,7 @@
   }
 
   #procurementProductList .supplier-price {
-    font-size: 25px;
+    font-size: 30px;
   }
 
   #procurementProductList .procurement-quantity {
@@ -2787,40 +2788,58 @@ document.addEventListener("DOMContentLoaded", async function () {
   // CREATE TWO OR THREE OFFERS PER PRODUCT
   function createSupplierOffers(product, productIndex) {
 
-    const offers = product.offers.map(offer => ({
-      ...offer
-    }));
+  const basePrice = product.price;
 
-    // Alternate between two and three offers.
-    const desiredCount =
-      productIndex % 3 === 0 ? 2 : 3;
+  // Different supplier combinations for different products
+  const supplierSets = [
+    [
+      { name: "Bioessentials Lab Supplier", rating: "4.7/5 · 8 reviews", location: "Enugu, Nigeria" },
+      { name: "Standix Medical Supplies", rating: "4.6/5 · 6 reviews", location: "Abuja, Nigeria" }
+    ],
+    [
+      { name: "MedAxis Diagnostic Supplies", rating: "4.8/5 · 15 reviews", location: "Enugu, Nigeria" },
+      { name: "PrimeLab Scientific Stores", rating: "4.5/5 · 9 reviews", location: "Lagos, Nigeria" }
+    ],
+    [
+      { name: "HealthCore Laboratory Supplies", rating: "4.7/5 · 11 reviews", location: "Abuja, Nigeria" },
+      { name: "Precision Diagnostics Store", rating: "4.6/5 · 7 reviews", location: "Enugu, Nigeria" }
+    ],
+    [
+      { name: "MedPro Laboratory Solutions", rating: "4.8/5 · 13 reviews", location: "Lagos, Nigeria" },
+      { name: "Sterling Scientific Supplies", rating: "4.5/5 · 10 reviews", location: "Enugu, Nigeria" }
+    ]
+  ];
 
-    additionalSuppliers.forEach((supplier, index) => {
+  const selectedSet = supplierSets[
+    productIndex % supplierSets.length
+  ];
 
-      if (offers.length >= desiredCount) return;
+  const offers = [
+    {
+      name: product.supplier,
+      price: basePrice,
+      rating: product.rating || "Rating not yet available",
+      location: product.location,
+      verified: product.verified
+    }
+  ];
 
-      const alreadyExists = offers.some(offer =>
-        offer.name.toLowerCase() === supplier.name.toLowerCase()
-      );
+  selectedSet.forEach((supplier, index) => {
 
-      if (alreadyExists) return;
-
-      const basePrice = product.offers[0].price;
-
-      offers.push({
-        name: supplier.name,
-        price: Math.round(
-          basePrice * supplier.priceMultiplier / 50
-        ) * 50,
-        rating: "",
-        location: supplier.location,
-        verified: false
-      });
-
+    offers.push({
+      name: supplier.name,
+      price: Math.round(
+        basePrice * (1.05 + index * 0.03) / 50
+      ) * 50,
+      rating: supplier.rating,
+      location: supplier.location,
+      verified: true
     });
 
-    return offers;
-  }
+  });
+
+  return offers;
+}
 
   function addToCart(product, supplier, quantity) {
 
