@@ -3056,8 +3056,13 @@ suppliersToDisplay.forEach((supplier, index) => {
 
   function showProductInfo(product) {
 
+  const productKey = product.name
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+
   const details =
-    procurementProductInfo[product.name.toLowerCase()] || {
+    procurementProductInfo[productKey] || {
       name: product.name,
       use: "Product usage information will be updated.",
       description: "Detailed product description will be updated.",
