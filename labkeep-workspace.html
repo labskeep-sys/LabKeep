@@ -2004,6 +2004,121 @@
   flex-shrink: 0;
   color: #198754;
 }
+
+    /* =====================================
+   PROCUREMENT PRODUCT INFO POPUP
+===================================== */
+
+.procurement-info-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  background: rgba(7, 20, 63, 0.65);
+  backdrop-filter: blur(4px);
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.procurement-info-overlay.active {
+  display: flex;
+}
+
+.procurement-info-modal {
+  width: 100%;
+  max-width: 520px;
+  background: #ffffff;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+}
+
+.procurement-info-header {
+  background: #0b1f5c;
+  color: #ffffff;
+  padding: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.procurement-info-header h3 {
+  margin: 0;
+  font-size: 21px;
+}
+
+.procurement-info-header p {
+  margin: 6px 0 0;
+  color: #cbd8ff;
+  font-size: 13px;
+}
+
+.procurement-info-close {
+  border: none;
+  background: transparent;
+  color: #ffffff;
+  font-size: 30px;
+  cursor: pointer;
+}
+
+.procurement-info-body {
+  padding: 24px;
+  display: grid;
+  gap: 17px;
+}
+
+.procurement-info-field label {
+  display: block;
+  color: #0b1f5c;
+  font-size: 14px;
+  font-weight: 750;
+  margin-bottom: 7px;
+}
+
+.procurement-info-field div {
+  background: #f5f8ff;
+  border: 1px solid #e3eaf7;
+  border-radius: 9px;
+  padding: 12px;
+  color: #475569;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.procurement-info-footer {
+  padding: 0 24px 22px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.procurement-info-done {
+  background: #1237d8;
+  color: #ffffff;
+  border: 1px solid #1237d8;
+  border-radius: 8px;
+  padding: 11px 25px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.procurement-info-done:hover {
+  background: #ffffff;
+  color: #1237d8;
+}
+
+@media (max-width: 480px) {
+  .procurement-info-modal {
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .procurement-info-body {
+    padding: 19px;
+  }
+}
+    
   </style>
 </head>
 
@@ -2941,15 +3056,96 @@ suppliersToDisplay.forEach((supplier, index) => {
 
   function showProductInfo(product) {
 
-    alert(
-      product.name +
-      "\n\n" +
-      (product.description || "Laboratory diagnostic supply.") +
-      "\n\nCompare available suppliers to select your preferred offer."
-    );
+  const details =
+    procurementProductInfo[product.name.toLowerCase()] || {
+      name: product.name,
+      use: "Product usage information will be updated.",
+      description: "Detailed product description will be updated.",
+      packaging: "Packaging information will be updated."
+    };
+
+  let popup = document.getElementById("procurementInfoPopup");
+
+  if (!popup) {
+
+    popup = document.createElement("div");
+    popup.id = "procurementInfoPopup";
+    popup.className = "procurement-info-overlay";
+
+    popup.innerHTML = `
+      <div class="procurement-info-modal">
+
+        <div class="procurement-info-header">
+          <div>
+            <h3>Product Information</h3>
+            <p>Laboratory product details</p>
+          </div>
+
+          <button type="button"
+            class="procurement-info-close"
+            aria-label="Close popup">
+            &times;
+          </button>
+        </div>
+
+        <div class="procurement-info-body">
+
+          <div class="procurement-info-field">
+            <label>Product Name</label>
+            <div id="infoProductName"></div>
+          </div>
+
+          <div class="procurement-info-field">
+            <label>Use</label>
+            <div id="infoProductUse"></div>
+          </div>
+
+          <div class="procurement-info-field">
+            <label>Description</label>
+            <div id="infoProductDescription"></div>
+          </div>
+
+          <div class="procurement-info-field">
+            <label>Packaging Unit</label>
+            <div id="infoProductPackaging"></div>
+          </div>
+
+        </div>
+
+        <div class="procurement-info-footer">
+          <button type="button" class="procurement-info-done">
+            Close
+          </button>
+        </div>
+
+      </div>
+    `;
+
+    document.body.appendChild(popup);
+
+    popup.querySelector(".procurement-info-close")
+      .addEventListener("click", () => popup.classList.remove("active"));
+
+    popup.querySelector(".procurement-info-done")
+      .addEventListener("click", () => popup.classList.remove("active"));
+
+    popup.addEventListener("click", event => {
+      if (event.target === popup) {
+        popup.classList.remove("active");
+      }
+    });
 
   }
 
+  document.getElementById("infoProductName").textContent = details.name;
+  document.getElementById("infoProductUse").textContent = details.use;
+  document.getElementById("infoProductDescription").textContent = details.description;
+  document.getElementById("infoProductPackaging").textContent = details.packaging;
+
+  popup.classList.add("active");
+
+}
+  
   try {
 
     const response = await fetch("./labkeep-supplies.html");
