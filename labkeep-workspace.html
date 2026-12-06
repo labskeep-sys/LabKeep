@@ -3330,11 +3330,13 @@ suppliersToDisplay.forEach((supplier, index) => {
     });
 
     localStorage.setItem(
-      CART_KEY,
-      JSON.stringify(cart)
-    );
+  CART_KEY,
+  JSON.stringify(cart)
+);
 
-    alert(product.name + " has been added to your cart.");
+updateProcurementCartCount();
+
+alert(product.name + " has been added to your cart.");
   }
 
   function showProductInfo(product) {
