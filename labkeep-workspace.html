@@ -2315,6 +2315,73 @@
     width: 100%;
   }
 }
+
+    /* ORDER SUMMARY DASHBOARD */
+.procurement-orders-dashboard {
+  width: 100%;
+}
+
+.procurement-order-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 30px;
+}
+
+.procurement-summary-card {
+  background: #ffffff;
+  border: 1px solid #e1e8f5;
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: 0 5px 18px rgba(17, 42, 100, 0.04);
+}
+
+.procurement-summary-card span {
+  display: block;
+  color: #71809e;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.procurement-summary-card strong {
+  display: block;
+  color: #0b1f5c;
+  font-size: 27px;
+  font-weight: 800;
+}
+
+.procurement-orders-heading {
+  margin-bottom: 18px;
+}
+
+.procurement-orders-heading h4 {
+  color: #0b1f5c;
+  font-size: 19px;
+  font-weight: 800;
+  margin: 0 0 7px;
+}
+
+.procurement-orders-heading p {
+  color: #71809e;
+  font-size: 13px;
+  margin: 0;
+}
+
+@media (max-width: 768px) {
+  .procurement-order-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .procurement-summary-card {
+    padding: 16px;
+  }
+
+  .procurement-summary-card strong {
+    font-size: 23px;
+  }
+}
     
   </style>
 </head>
@@ -2779,15 +2846,54 @@
       </div>
     </div>
 
+    <div class="procurement-orders-dashboard">
+
+  <!-- ORDER SUMMARY -->
+  <div class="procurement-order-summary">
+
+    <div class="procurement-summary-card">
+      <span>Total Orders</span>
+      <strong id="totalProcurementOrders">0</strong>
+    </div>
+
+    <div class="procurement-summary-card">
+      <span>Processing</span>
+      <strong id="processingProcurementOrders">0</strong>
+    </div>
+
+    <div class="procurement-summary-card">
+      <span>Dispatched</span>
+      <strong id="dispatchedProcurementOrders">0</strong>
+    </div>
+
+    <div class="procurement-summary-card">
+      <span>Delivered</span>
+      <strong id="deliveredProcurementOrders">0</strong>
+    </div>
+
+  </div>
+
+  <!-- ORDER LIST -->
+  <div class="procurement-orders-heading">
+    <h4>Recent Orders</h4>
+    <p>Track your orders and delivery progress.</p>
+  </div>
+
+  <div id="procurementOrderList"
+    class="procurement-order-list">
+
     <div class="procurement-empty-state">
       <div class="procurement-empty-icon">📦</div>
-      <h4>Your orders will appear here</h4>
+      <h4>No orders yet</h4>
       <p>
-        Once you submit an order through LabKeep,
-        you will be able to track its processing,
-        dispatch and delivery status here.
+        Your submitted orders will appear here
+        once they have been recorded by LabKeep.
       </p>
     </div>
+
+  </div>
+
+</div>
 
   </div>
 
