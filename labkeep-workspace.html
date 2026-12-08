@@ -2497,6 +2497,104 @@
     width: 100%;
   }
 }
+
+    /* PURCHASE HISTORY DASHBOARD */
+
+.procurement-history-dashboard {
+  width: 100%;
+}
+
+.procurement-history-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 30px;
+}
+
+.procurement-history-summary-card {
+  background: #ffffff;
+  border: 1px solid #e1e8f5;
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: 0 5px 18px rgba(17, 42, 100, 0.04);
+}
+
+.procurement-history-summary-card span {
+  display: block;
+  color: #71809e;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.procurement-history-summary-card strong {
+  display: block;
+  color: #0b1f5c;
+  font-size: 25px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.procurement-history-heading {
+  margin-bottom: 18px;
+}
+
+.procurement-history-heading h4 {
+  color: #0b1f5c;
+  font-size: 19px;
+  font-weight: 800;
+  margin: 0 0 7px;
+}
+
+.procurement-history-heading p {
+  color: #71809e;
+  font-size: 13px;
+  margin: 0;
+}
+
+.procurement-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+}
+
+.procurement-history-card {
+  background: #ffffff;
+  border: 1px solid #e1e8f5;
+  border-radius: 16px;
+  padding: 22px;
+  box-shadow: 0 5px 18px rgba(17, 42, 100, 0.05);
+}
+
+.procurement-receipt-status {
+  display: inline-flex;
+  padding: 7px 12px;
+  border-radius: 30px;
+  background: #edf9f1;
+  color: #16803c;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+@media (max-width: 768px) {
+  .procurement-history-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .procurement-history-summary-card {
+    padding: 16px;
+  }
+
+  .procurement-history-summary-card strong {
+    font-size: 21px;
+  }
+
+  .procurement-history-card {
+    padding: 16px;
+  }
+}
     
   </style>
 </head>
@@ -3027,15 +3125,57 @@
       </div>
     </div>
 
+    <div class="procurement-history-dashboard">
+
+  <!-- PURCHASE SUMMARY -->
+  <div class="procurement-history-summary">
+
+    <div class="procurement-history-summary-card">
+      <span>Total Purchases</span>
+      <strong id="totalPurchaseRecords">0</strong>
+    </div>
+
+    <div class="procurement-history-summary-card">
+      <span>Total Amount Spent</span>
+      <strong id="totalPurchaseSpent">₦0</strong>
+    </div>
+
+    <div class="procurement-history-summary-card">
+      <span>Completed Purchases</span>
+      <strong id="completedPurchaseRecords">0</strong>
+    </div>
+
+    <div class="procurement-history-summary-card">
+      <span>Awaiting Confirmation</span>
+      <strong id="pendingReceiptRecords">0</strong>
+    </div>
+
+  </div>
+
+  <!-- PURCHASE RECORDS -->
+  <div class="procurement-history-heading">
+    <h4>Purchase Records</h4>
+    <p>
+      View your previous purchases, payment records
+      and delivery confirmations.
+    </p>
+  </div>
+
+  <div id="procurementHistoryList"
+       class="procurement-history-list">
+
     <div class="procurement-empty-state">
       <div class="procurement-empty-icon">📋</div>
-      <h4>Your purchase history will appear here</h4>
+      <h4>No purchase records yet</h4>
       <p>
-        Your orders, purchase dates, delivery dates,
-        receipt confirmations and supplier ratings
-        will be recorded here.
+        Your completed and recorded purchases
+        will appear here.
       </p>
     </div>
+
+  </div>
+
+</div>
 
   </div>
 
