@@ -693,6 +693,10 @@ function cancelOrderConfirmation() {
     "labkeepPendingOrderConfirmation"
   );
 
+  sessionStorage.removeItem(
+  "labkeepPendingOrderIdempotencyKey"
+);
+
   document
     .getElementById("orderConfirmPopup")
     .classList.remove("active");
