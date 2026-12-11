@@ -4374,5 +4374,42 @@ window.addEventListener("focus", function() {
 });
 </script>
 
+  <script>
+  // Handle Procurement tab navigation.
+  document.addEventListener("click", function (event) {
+    const tab = event.target.closest(".procurement-tab");
+
+    if (!tab) return;
+
+    const tabContainer = tab.closest(".procurement-tabs");
+
+    if (!tabContainer) return;
+
+    const section = tab.dataset.procurementTab;
+
+    const panelIds = {
+      browse: "procurementBrowse",
+      orders: "procurementOrders",
+      history: "procurementHistory"
+    };
+
+    // Highlight the selected tab.
+    tabContainer.querySelectorAll(".procurement-tab")
+      .forEach(function (button) {
+        button.classList.toggle("active", button === tab);
+      });
+
+    // Display only the selected panel.
+    Object.entries(panelIds).forEach(function ([key, id]) {
+      const panel = document.getElementById(id);
+
+      if (!panel) return;
+
+      panel.hidden = key !== section;
+      panel.classList.toggle("active", key === section);
+    });
+  });
+</script>
+
 </body>
 </html>
