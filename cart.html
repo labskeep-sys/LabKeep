@@ -498,10 +498,8 @@
     function sendCartToWhatsApp() {
 
   if (cart.length === 0) {
-
     alert("Your cart is empty.");
     return;
-
   }
 
   let message =
@@ -512,7 +510,6 @@
   cart.forEach(function (item, index) {
 
     const subtotal = item.price * item.quantity;
-
     total += subtotal;
 
     message +=
@@ -539,7 +536,22 @@
     "?text=" +
     encodeURIComponent(message);
 
-  // Remember that the customer is leaving to WhatsApp
+  // Reuse the same key if this submission is still pending.
+  let idempotencyKey =
+    sessionStorage.getItem("labkeepPendingOrderIdempotencyKey");
+
+  if (
+    sessionStorage.getItem("labkeepPendingOrderConfirmation") !== "yes" ||
+    !idempotencyKey
+  ) {
+    idempotencyKey = crypto.randomUUID();
+
+    sessionStorage.setItem(
+      "labkeepPendingOrderIdempotencyKey",
+      idempotencyKey
+    );
+  }
+
   sessionStorage.setItem(
     "labkeepPendingOrderConfirmation",
     "yes"
@@ -549,7 +561,8 @@
 
 }
 
-    function showOrderConfirmation() {
+
+function showOrderConfirmation() {
 
   const pending =
     sessionStorage.getItem("labkeepPendingOrderConfirmation");
@@ -566,24 +579,112 @@
 }
 
 
-// Customer confirms that they sent the WhatsApp order
-function confirmOrderSent() {
+// Save the order after the customer confirms sending the WhatsApp message.
+async function confirmOrderSent() {
 
-  cart = [];
+  // Prevent multiple submissions while the request is processing.
+  if (window.labkeepOrderSubmissionInProgress) return;
 
-  saveCart();
-  displayCart();
+  if (cart.length === 0) {
+    alert("Your cart is empty.");
+    return;
+  }
 
-  sessionStorage.removeItem(
-    "labkeepPendingOrderConfirmation"
-  );
+  const token =
+    sessionStorage.getItem("labkeepSessionToken");
 
-  document
-    .getElementById("orderConfirmPopup")
-    .classList.remove("active");
+  if (!token) {
+    alert("Your laboratory session has expired. Please log in again before confirming this order.");
+    return;
+  }
+
+  const idempotencyKey =
+    sessionStorage.getItem("labkeepPendingOrderIdempotencyKey");
+
+  if (!idempotencyKey) {
+    alert("The order confirmation could not be verified. Please return to the cart and submit your WhatsApp order again.");
+    return;
+  }
+
+  window.labkeepOrderSubmissionInProgress = true;
+
+  try {
+
+    const orderItems = cart.map(function (item) {
+      return {
+        name: item.name,
+        supplier: item.supplier || "",
+        location: item.location || "",
+        quantity: Number(item.quantity),
+        price: Number(item.price)
+      };
+    });
+
+    const response = await fetch(
+      "https://labkeep-api.labskeep.workers.dev/api/orders",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + token
+        },
+        body: JSON.stringify({
+          idempotencyKey: idempotencyKey,
+          items: orderItems
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success || !data.order) {
+      throw new Error(
+        data.message || "Unable to save your order."
+      );
+    }
+
+    // Clear the cart only after the database confirms success.
+    cart = [];
+
+    saveCart();
+    displayCart();
+
+    sessionStorage.removeItem(
+      "labkeepPendingOrderConfirmation"
+    );
+
+    sessionStorage.removeItem(
+      "labkeepPendingOrderIdempotencyKey"
+    );
+
+    const popup =
+      document.getElementById("orderConfirmPopup");
+
+    if (popup) {
+      popup.classList.remove("active");
+    }
+
+    alert(
+      "Your order has been recorded successfully.\n\nOrder ID: " +
+      data.order.orderNumber
+    );
+
+  } catch (error) {
+
+    console.error("Order submission failed:", error);
+
+    alert(
+      error.message +
+      "\n\nYour cart has been kept. Please try confirming again."
+    );
+
+  } finally {
+
+    window.labkeepOrderSubmissionInProgress = false;
+
+  }
 
 }
-
 
 // Customer has not sent the message
 function cancelOrderConfirmation() {
