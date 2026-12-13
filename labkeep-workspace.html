@@ -4353,6 +4353,328 @@ ${supplier.verified
 
   }
 
+  // ==========================================
+// PROCUREMENT ORDERS AND PURCHASE HISTORY
+// ==========================================
+
+function formatProcurementAmount(amount) {
+  return new Intl.NumberFormat("en-NG", {
+    style: "currency",
+    currency: "NGN",
+    maximumFractionDigits: 2
+  }).format(Number(amount) || 0);
+}
+
+function formatProcurementDate(date) {
+  if (!date) return "Date unavailable";
+
+  const parsedDate = new Date(date);
+
+  if (Number.isNaN(parsedDate.getTime())) {
+    return "Date unavailable";
+  }
+
+  return parsedDate.toLocaleDateString("en-NG", {
+    day: "numeric",
+    month: "short",
+    year: "numeric"
+  });
+}
+
+function setProcurementEmptyState(element, title, message) {
+  if (!element) return;
+
+  element.innerHTML = "";
+
+  const empty = document.createElement("div");
+  empty.className = "procurement-empty-state";
+
+  const heading = document.createElement("h4");
+  heading.textContent = title;
+
+  const description = document.createElement("p");
+  description.textContent = message;
+
+  empty.append(heading, description);
+  element.appendChild(empty);
+}
+
+function createProcurementOrderCard(order, historyMode) {
+  const card = document.createElement("div");
+
+  card.className = historyMode
+    ? "procurement-history-card"
+    : "procurement-order-card";
+
+  const top = document.createElement("div");
+  top.className = historyMode
+    ? "procurement-history-top"
+    : "procurement-order-top";
+
+  const orderId = document.createElement("strong");
+  orderId.className = "procurement-order-id";
+  orderId.textContent = order.orderNumber || order.id;
+
+  const date = document.createElement("span");
+  date.className = "procurement-order-date";
+  date.textContent = formatProcurementDate(order.submittedAt);
+
+  top.append(orderId, date);
+
+  const status = document.createElement("span");
+  status.className = "procurement-order-status";
+
+  status.textContent = historyMode
+    ? (order.receiptStatus === "received"
+        ? "Received"
+        : "Partially Received")
+    : String(order.orderStatus || "submitted")
+        .replace(/_/g, " ")
+        .replace(/\b\w/g, letter => letter.toUpperCase());
+
+  const details = document.createElement("div");
+  details.className = "procurement-order-details";
+
+  let displayedTotal = 0;
+
+  (order.items || []).forEach(item => {
+    const row = document.createElement("div");
+    row.className = "procurement-order-detail";
+
+    const description = document.createElement("span");
+
+    const quantity = historyMode
+      ? Number(item.receivedQuantity || 0)
+      : Number(item.quantity || 0);
+
+    description.textContent =
+      quantity + " × " + item.name;
+
+    const amount = document.createElement("strong");
+
+    const subtotal = quantity * Number(item.price || 0);
+    displayedTotal += subtotal;
+
+    amount.textContent = formatProcurementAmount(subtotal);
+
+    row.append(description, amount);
+    details.appendChild(row);
+
+    if (item.supplier) {
+      const supplier = document.createElement("small");
+      supplier.textContent = "Supplier: " + item.supplier;
+      details.appendChild(supplier);
+    }
+  });
+
+  const footer = document.createElement("div");
+  footer.className = "procurement-order-footer";
+
+  const totalLabel = document.createElement("span");
+  totalLabel.textContent = historyMode
+    ? "Received Purchase Value"
+    : "Order Total";
+
+  const total = document.createElement("strong");
+  total.className = "procurement-order-total";
+
+  total.textContent = formatProcurementAmount(
+    historyMode ? displayedTotal : order.totalAmount
+  );
+
+  footer.append(totalLabel, total);
+
+  card.append(top, status, details, footer);
+
+  return card;
+}
+
+function renderProcurementOrders(orders) {
+  const orderList = document.getElementById(
+    "procurementOrderList"
+  );
+
+  const historyList = document.getElementById(
+    "procurementHistoryList"
+  );
+
+  const receivedOrders = orders.filter(order =>
+    ["received", "partial"].includes(
+      String(order.receiptStatus || "").toLowerCase()
+    )
+  );
+
+  // MY ORDERS SUMMARY
+  const setCount = (id, value) => {
+    const element = document.getElementById(id);
+    if (element) element.textContent = value;
+  };
+
+  setCount("totalProcurementOrders", orders.length);
+
+  setCount(
+    "processingProcurementOrders",
+    orders.filter(o => o.orderStatus === "processing").length
+  );
+
+  setCount(
+    "dispatchedProcurementOrders",
+    orders.filter(o => o.orderStatus === "dispatched").length
+  );
+
+  setCount(
+    "deliveredProcurementOrders",
+    orders.filter(o => o.orderStatus === "delivered").length
+  );
+
+  // DISPLAY ALL SUBMITTED ORDERS
+  if (orderList) {
+    orderList.innerHTML = "";
+
+    if (orders.length === 0) {
+      setProcurementEmptyState(
+        orderList,
+        "No orders yet",
+        "Your submitted orders will appear here."
+      );
+    } else {
+      orders.forEach(order => {
+        orderList.appendChild(
+          createProcurementOrderCard(order, false)
+        );
+      });
+    }
+  }
+
+  // PURCHASE HISTORY SUMMARY
+  setCount("totalPurchaseRecords", receivedOrders.length);
+
+  const totalReceivedValue = receivedOrders.reduce(
+    (total, order) => {
+      return total + (order.items || []).reduce(
+        (itemTotal, item) => {
+          return itemTotal +
+            Number(item.receivedQuantity || 0) *
+            Number(item.price || 0);
+        },
+        0
+      );
+    },
+    0
+  );
+
+  setCount(
+    "totalPurchaseSpent",
+    formatProcurementAmount(totalReceivedValue)
+  );
+
+  setCount(
+    "completedPurchaseRecords",
+    receivedOrders.filter(
+      order => order.receiptStatus === "received"
+    ).length
+  );
+
+  setCount(
+    "pendingReceiptRecords",
+    orders.filter(
+      order => order.receiptStatus === "pending"
+    ).length
+  );
+
+  // DISPLAY RECEIVED PURCHASES
+  if (historyList) {
+    historyList.innerHTML = "";
+
+    if (receivedOrders.length === 0) {
+      setProcurementEmptyState(
+        historyList,
+        "No purchase records yet",
+        "Orders will appear here after you confirm receipt."
+      );
+    } else {
+      receivedOrders.forEach(order => {
+        historyList.appendChild(
+          createProcurementOrderCard(order, true)
+        );
+      });
+    }
+  }
+}
+
+// RETRIEVE ORDERS FROM THE LABKEEP WORKER API
+async function loadProcurementOrders() {
+  const token = sessionStorage.getItem(
+    "labkeepSessionToken"
+  );
+
+  if (!token) {
+    console.error("Procurement orders: No login session found.");
+    return;
+  }
+
+  try {
+    const response = await fetch(
+      "https://labkeep-api.labskeep.workers.dev/api/orders",
+      {
+        method: "GET",
+        headers: {
+          "Authorization": "Bearer " + token
+        }
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(
+        data.message || "Unable to retrieve procurement orders."
+      );
+    }
+
+    renderProcurementOrders(
+      Array.isArray(data.orders) ? data.orders : []
+    );
+
+    console.log(
+      "LabKeep procurement orders loaded:",
+      data.orders.length
+    );
+
+  } catch (error) {
+    console.error(
+      "Procurement order retrieval failed:",
+      error
+    );
+
+    const orderList = document.getElementById(
+      "procurementOrderList"
+    );
+
+    const historyList = document.getElementById(
+      "procurementHistoryList"
+    );
+
+    setProcurementEmptyState(
+      orderList,
+      "Unable to load orders",
+      "Please refresh the page and try again."
+    );
+
+    setProcurementEmptyState(
+      historyList,
+      "Unable to load purchase history",
+      "Please refresh the page and try again."
+    );
+  }
+}
+
+// Load records when the workspace opens.
+loadProcurementOrders();
+
+// Refresh records when returning to the workspace.
+window.addEventListener("focus", loadProcurementOrders);
+
   // Keep cart badge synchronised
 window.addEventListener("storage", function(event) {
   if (event.key === CART_KEY) {
