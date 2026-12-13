@@ -2659,6 +2659,23 @@
   color: #64748b;
   text-align: left;
 }
+
+    .procurement-order-action {
+  margin-top: 16px;
+  padding: 10px 18px;
+  border: none;
+  border-radius: 8px;
+  background: #1237d8;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.procurement-order-action:hover {
+  background: #0b1f5c;
+}
     
   </style>
 </head>
@@ -4503,38 +4520,39 @@ function createProcurementOrderCard(order, historyMode) {
 
   (order.items || []).forEach(item => {
     const itemBlock = document.createElement("div");
-itemBlock.className = "procurement-order-item";
+    itemBlock.className = "procurement-order-item";
 
-const row = document.createElement("div");
-row.className = "procurement-order-detail";
+    const row = document.createElement("div");
+    row.className = "procurement-order-detail";
 
-const description = document.createElement("span");
+    const description = document.createElement("span");
 
-const quantity = historyMode
-  ? Number(item.receivedQuantity || 0)
-  : Number(item.quantity || 0);
+    const quantity = historyMode
+      ? Number(item.receivedQuantity || 0)
+      : Number(item.quantity || 0);
 
-description.textContent =
-  quantity + " × " + item.name;
+    description.textContent =
+      quantity + " × " + item.name;
 
-const amount = document.createElement("strong");
+    const amount = document.createElement("strong");
 
-const subtotal = quantity * Number(item.price || 0);
-displayedTotal += subtotal;
+    const subtotal = quantity * Number(item.price || 0);
+    displayedTotal += subtotal;
 
-amount.textContent = formatProcurementAmount(subtotal);
+    amount.textContent =
+      formatProcurementAmount(subtotal);
 
-row.append(description, amount);
-itemBlock.appendChild(row);
+    row.append(description, amount);
+    itemBlock.appendChild(row);
 
-if (item.supplier) {
-  const supplier = document.createElement("small");
-  supplier.className = "procurement-order-supplier";
-  supplier.textContent = "Supplier: " + item.supplier;
-  itemBlock.appendChild(supplier);
-}
+    if (item.supplier) {
+      const supplier = document.createElement("small");
+      supplier.className = "procurement-order-supplier";
+      supplier.textContent = "Supplier: " + item.supplier;
+      itemBlock.appendChild(supplier);
+    }
 
-details.appendChild(itemBlock);
+    details.appendChild(itemBlock);
   });
 
   const footer = document.createElement("div");
@@ -4556,7 +4574,160 @@ details.appendChild(itemBlock);
 
   card.append(top, status, details, footer);
 
+  // Show receipt confirmation only after delivery.
+  const receiptStatus = String(
+    order.receiptStatus || "pending"
+  ).toLowerCase();
+
+  const orderStatus = String(
+    order.orderStatus || ""
+  ).toLowerCase();
+
+  if (
+    !historyMode &&
+    orderStatus === "delivered" &&
+    receiptStatus !== "received"
+  ) {
+    const receiptButton = document.createElement("button");
+
+    receiptButton.type = "button";
+    receiptButton.className = "procurement-order-action";
+
+    receiptButton.textContent =
+      receiptStatus === "partial"
+        ? "Update Received Quantities"
+        : "Confirm Receipt";
+
+    receiptButton.addEventListener("click", function () {
+      confirmProcurementReceipt(order);
+    });
+
+    card.appendChild(receiptButton);
+  }
+
   return card;
+}
+
+
+// CONFIRM QUANTITIES RECEIVED BY THE LABORATORY
+async function confirmProcurementReceipt(order) {
+  const token = sessionStorage.getItem(
+    "labkeepSessionToken"
+  );
+
+  if (!token) {
+    alert("Please log in again to confirm receipt.");
+    return;
+  }
+
+  if (!order.items || order.items.length === 0) {
+    alert("No products were found in this order.");
+    return;
+  }
+
+  const receivedItems = [];
+
+  for (const item of order.items) {
+    const orderedQuantity = Number(item.quantity || 0);
+    const alreadyReceived = Number(
+      item.receivedQuantity || 0
+    );
+
+    const enteredQuantity = window.prompt(
+      "Product: " + item.name +
+      "\nQuantity ordered: " + orderedQuantity +
+      "\nAlready confirmed received: " + alreadyReceived +
+      "\n\nEnter the TOTAL quantity received so far:",
+      String(
+        alreadyReceived > 0
+          ? alreadyReceived
+          : orderedQuantity
+      )
+    );
+
+    if (enteredQuantity === null) {
+      return;
+    }
+
+    const quantity = Number(enteredQuantity);
+
+    if (
+      !Number.isSafeInteger(quantity) ||
+      quantity < alreadyReceived ||
+      quantity > orderedQuantity
+    ) {
+      alert(
+        "Please enter a whole number between " +
+        alreadyReceived + " and " + orderedQuantity +
+        " for " + item.name + "."
+      );
+      return;
+    }
+
+    receivedItems.push({
+      itemId: item.id,
+      receivedQuantity: quantity
+    });
+  }
+
+  const totalReceived = receivedItems.reduce(
+    (total, item) => total + item.receivedQuantity,
+    0
+  );
+
+  if (totalReceived < 1) {
+    alert("At least one product must be received.");
+    return;
+  }
+
+  if (
+    !window.confirm(
+      "Submit these received quantities for order " +
+      (order.orderNumber || order.id) + "?"
+    )
+  ) {
+    return;
+  }
+
+  try {
+    const response = await fetch(
+      "https://labkeep-api.labskeep.workers.dev/api/orders/" +
+      encodeURIComponent(order.id) +
+      "/receipt",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + token
+        },
+        body: JSON.stringify({
+          items: receivedItems
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(
+        data.message || "Unable to confirm order receipt."
+      );
+    }
+
+    alert(
+      "Receipt confirmed successfully. Your Purchase History will now be updated."
+    );
+
+    await loadProcurementOrders();
+
+  } catch (error) {
+    console.error("Receipt confirmation failed:", error);
+
+    alert(
+      error.message ||
+      "Unable to confirm receipt. Please try again."
+    );
+  }
 }
 
 function renderProcurementOrders(orders) {
