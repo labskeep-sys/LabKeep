@@ -3262,7 +3262,89 @@
 
 </section>
 
-     
+<!-- ORDER RECEIPT CONFIRMATION MODAL -->
+<div id="orderReceiptModal" class="inventory-modal">
+
+  <div class="inventory-modal-content">
+
+    <div class="inventory-modal-header">
+      <div>
+        <h2>Order Receipt</h2>
+        <p>Have you received the products in this order?</p>
+      </div>
+
+      <button
+        type="button"
+        id="closeOrderReceiptModal"
+        class="inventory-modal-close">
+        &times;
+      </button>
+    </div>
+
+    <div id="orderReceiptDetails"></div>
+
+    <div class="inventory-modal-actions">
+      <button
+        type="button"
+        id="confirmOrderReceived"
+        class="inventory-primary-button">
+        Yes, I've received it
+      </button>
+
+      <button
+        type="button"
+        id="declineOrderReceived"
+        class="inventory-secondary-button">
+        No, not yet
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ADD RECEIVED PRODUCTS TO INVENTORY MODAL -->
+<div id="orderInventoryChoiceModal" class="inventory-modal">
+
+  <div class="inventory-modal-content">
+
+    <div class="inventory-modal-header">
+      <div>
+        <h2>Update Your Inventory</h2>
+        <p>
+          Would you like to add the received products
+          to your laboratory inventory?
+        </p>
+      </div>
+
+      <button
+        type="button"
+        id="closeOrderInventoryChoice"
+        class="inventory-modal-close">
+        &times;
+      </button>
+    </div>
+
+    <div class="inventory-modal-actions">
+
+      <button
+        type="button"
+        id="addOrderProductsToInventory"
+        class="inventory-primary-button">
+        Yes, add to inventory
+      </button>
+
+      <button
+        type="button"
+        id="skipOrderInventoryUpdate"
+        class="inventory-secondary-button">
+        No, I'll do it manually
+      </button>
+
+    </div>
+
+  </div>
+</div> 
+      
 
       <!-- OPERATIONS WORKSPACE -->
 <section id="operations" class="workspace-content-section" hidden>
