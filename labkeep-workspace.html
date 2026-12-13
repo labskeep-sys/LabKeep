@@ -2618,6 +2618,47 @@
   line-height: 1.5;
   white-space: nowrap;
 }
+
+    /* Individual product and supplier layout */
+.procurement-order-item {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 5px;
+  margin-bottom: 12px;
+}
+
+/* Product name and amount */
+.procurement-order-detail {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+}
+
+.procurement-order-detail span {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+}
+
+.procurement-order-detail strong {
+  flex-shrink: 0;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+/* Supplier name underneath the product */
+.procurement-order-supplier {
+  display: block;
+  width: 100%;
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  line-height: 1.4;
+  color: #64748b;
+  text-align: left;
+}
     
   </style>
 </head>
@@ -4461,33 +4502,39 @@ function createProcurementOrderCard(order, historyMode) {
   let displayedTotal = 0;
 
   (order.items || []).forEach(item => {
-    const row = document.createElement("div");
-    row.className = "procurement-order-detail";
+    const itemBlock = document.createElement("div");
+itemBlock.className = "procurement-order-item";
 
-    const description = document.createElement("span");
+const row = document.createElement("div");
+row.className = "procurement-order-detail";
 
-    const quantity = historyMode
-      ? Number(item.receivedQuantity || 0)
-      : Number(item.quantity || 0);
+const description = document.createElement("span");
 
-    description.textContent =
-      quantity + " × " + item.name;
+const quantity = historyMode
+  ? Number(item.receivedQuantity || 0)
+  : Number(item.quantity || 0);
 
-    const amount = document.createElement("strong");
+description.textContent =
+  quantity + " × " + item.name;
 
-    const subtotal = quantity * Number(item.price || 0);
-    displayedTotal += subtotal;
+const amount = document.createElement("strong");
 
-    amount.textContent = formatProcurementAmount(subtotal);
+const subtotal = quantity * Number(item.price || 0);
+displayedTotal += subtotal;
 
-    row.append(description, amount);
-    details.appendChild(row);
+amount.textContent = formatProcurementAmount(subtotal);
 
-    if (item.supplier) {
-      const supplier = document.createElement("small");
-      supplier.textContent = "Supplier: " + item.supplier;
-      details.appendChild(supplier);
-    }
+row.append(description, amount);
+itemBlock.appendChild(row);
+
+if (item.supplier) {
+  const supplier = document.createElement("small");
+  supplier.className = "procurement-order-supplier";
+  supplier.textContent = "Supplier: " + item.supplier;
+  itemBlock.appendChild(supplier);
+}
+
+details.appendChild(itemBlock);
   });
 
   const footer = document.createElement("div");
