@@ -4803,19 +4803,15 @@ function createProcurementOrderCard(order, historyMode) {
   ).toLowerCase();
 
   if (
-    !historyMode &&
-    orderStatus === "delivered" &&
-    receiptStatus !== "received"
-  ) {
+  !historyMode &&
+  receiptStatus !== "received"
+) {
     const receiptButton = document.createElement("button");
 
     receiptButton.type = "button";
     receiptButton.className = "procurement-order-action";
 
-    receiptButton.textContent =
-      receiptStatus === "partial"
-        ? "Update Received Quantities"
-        : "Confirm Receipt";
+   receiptButton.textContent = "Have you received your order?";
 
     receiptButton.addEventListener("click", function () {
       confirmProcurementReceipt(order);
