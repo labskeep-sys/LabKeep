@@ -4991,6 +4991,51 @@ async function skipOrderInventoryUpdate() {
 document.getElementById("skipOrderInventoryUpdate")
   ?.addEventListener("click", skipOrderInventoryUpdate);
 
+  // OPEN THE COMBINED INVENTORY FORM
+document.getElementById("addOrderProductsToInventory")
+  ?.addEventListener("click", function () {
+    const order = window.labkeepCurrentReceiptOrder;
+
+    if (!order) {
+      alert("The order could not be identified. Please refresh and try again.");
+      return;
+    }
+
+    const choiceModal = document.getElementById(
+      "orderInventoryChoiceModal"
+    );
+
+    const inventoryModal = document.getElementById(
+      "orderInventoryFormModal"
+    );
+
+    if (!inventoryModal) {
+      alert("The inventory form could not be opened.");
+      return;
+    }
+
+    choiceModal.classList.remove("show");
+    inventoryModal.classList.add("show");
+
+    window.labkeepInventoryOrder = order;
+  });
+
+// CLOSE THE COMBINED INVENTORY FORM
+function closeOrderInventoryForm() {
+  const modal = document.getElementById("orderInventoryFormModal");
+
+  if (modal) {
+    modal.classList.remove("show");
+  }
+}
+
+document.getElementById("closeOrderInventoryForm")
+  ?.addEventListener("click", closeOrderInventoryForm);
+
+document.getElementById("cancelOrderInventoryForm")
+  ?.addEventListener("click", closeOrderInventoryForm);
+
+  
   
 function renderProcurementOrders(orders) {
   const orderList = document.getElementById(
