@@ -4691,127 +4691,188 @@ function createProcurementOrderCard(order, historyMode) {
 }
 
 
-// CONFIRM QUANTITIES RECEIVED BY THE LABORATORY
-async function confirmProcurementReceipt(order) {
-  const token = sessionStorage.getItem(
-    "labkeepSessionToken"
-  );
+/// OPEN THE RECEIPT FORM
+function confirmProcurementReceipt(order) {
+  const modal = document.getElementById("orderReceiptModal");
+  const details = document.getElementById("orderReceiptDetails");
+  const confirmButton = document.getElementById("confirmOrderReceived");
+  const declineButton = document.getElementById("declineOrderReceived");
+  const closeButton = document.getElementById("closeOrderReceiptModal");
 
-  if (!token) {
-    alert("Please log in again to confirm receipt.");
+  if (!modal || !details || !confirmButton || !declineButton) {
+    alert("The order receipt form could not be opened.");
     return;
   }
 
-  if (!order.items || order.items.length === 0) {
-    alert("No products were found in this order.");
-    return;
+  window.labkeepCurrentReceiptOrder = order;
+
+  // Display each product and its received quantity field.
+  details.innerHTML = "";
+
+  (order.items || []).forEach(function (item) {
+    const productBlock = document.createElement("div");
+    productBlock.className = "procurement-receipt-item";
+
+    const productName = document.createElement("strong");
+    productName.textContent = item.name;
+
+    const quantityInfo = document.createElement("p");
+    quantityInfo.textContent =
+      "Ordered: " + Number(item.quantity || 0) +
+      " | Previously received: " +
+      Number(item.receivedQuantity || 0);
+
+    const quantityLabel = document.createElement("label");
+    quantityLabel.textContent = "Total quantity received";
+
+    const quantityInput = document.createElement("input");
+    quantityInput.type = "number";
+    quantityInput.min = Number(item.receivedQuantity || 0);
+    quantityInput.max = Number(item.quantity || 0);
+    quantityInput.step = "1";
+    quantityInput.value = Number(item.receivedQuantity || 0);
+    quantityInput.required = true;
+    quantityInput.className = "procurement-receipt-quantity";
+    quantityInput.dataset.itemId = item.id;
+
+    quantityLabel.appendChild(quantityInput);
+    productBlock.append(productName, quantityInfo, quantityLabel);
+    details.appendChild(productBlock);
+  });
+
+  modal.classList.add("show");
+
+  function closeReceiptModal() {
+    modal.classList.remove("show");
   }
 
-  const receivedItems = [];
+  declineButton.onclick = closeReceiptModal;
 
-  for (const item of order.items) {
-    const orderedQuantity = Number(item.quantity || 0);
-    const alreadyReceived = Number(
-      item.receivedQuantity || 0
-    );
+  if (closeButton) {
+    closeButton.onclick = closeReceiptModal;
+  }
 
-    const enteredQuantity = window.prompt(
-      "Product: " + item.name +
-      "\nQuantity ordered: " + orderedQuantity +
-      "\nAlready confirmed received: " + alreadyReceived +
-      "\n\nEnter the TOTAL quantity received so far:",
-      String(
-        alreadyReceived > 0
-          ? alreadyReceived
-          : orderedQuantity
-      )
-    );
+  // SUBMIT ALL RECEIVED QUANTITIES
+  confirmButton.onclick = async function () {
+    const token = sessionStorage.getItem("labkeepSessionToken");
 
-    if (enteredQuantity === null) {
+    if (!token) {
+      alert("Please log in again to confirm receipt.");
       return;
     }
 
-    const quantity = Number(enteredQuantity);
+    const quantityInputs = details.querySelectorAll(
+      ".procurement-receipt-quantity"
+    );
+
+    const receivedItems = [];
+    let totalReceived = 0;
+
+    for (const input of quantityInputs) {
+      const itemId = input.dataset.itemId;
+      const item = order.items.find(function (entry) {
+        return String(entry.id) === String(itemId);
+      });
+
+      const quantity = Number(input.value);
+      const minimum = Number(item.receivedQuantity || 0);
+      const maximum = Number(item.quantity || 0);
+
+      if (
+        !Number.isSafeInteger(quantity) ||
+        quantity < minimum ||
+        quantity > maximum
+      ) {
+        alert(
+          "Enter a whole number between " +
+          minimum + " and " + maximum +
+          " for " + item.name + "."
+        );
+        return;
+      }
+
+      receivedItems.push({
+        itemId: item.id,
+        receivedQuantity: quantity
+      });
+
+      totalReceived += quantity;
+    }
+
+    if (totalReceived < 1) {
+      alert("Please enter at least one product received.");
+      return;
+    }
 
     if (
-      !Number.isSafeInteger(quantity) ||
-      quantity < alreadyReceived ||
-      quantity > orderedQuantity
+      !window.confirm(
+        "Confirm these quantities received for order " +
+        (order.orderNumber || order.id) + "?"
+      )
     ) {
-      alert(
-        "Please enter a whole number between " +
-        alreadyReceived + " and " + orderedQuantity +
-        " for " + item.name + "."
-      );
       return;
     }
 
-    receivedItems.push({
-      itemId: item.id,
-      receivedQuantity: quantity
-    });
-  }
+    confirmButton.disabled = true;
+    confirmButton.textContent = "Saving...";
 
-  const totalReceived = receivedItems.reduce(
-    (total, item) => total + item.receivedQuantity,
-    0
-  );
-
-  if (totalReceived < 1) {
-    alert("At least one product must be received.");
-    return;
-  }
-
-  if (
-    !window.confirm(
-      "Submit these received quantities for order " +
-      (order.orderNumber || order.id) + "?"
-    )
-  ) {
-    return;
-  }
-
-  try {
-    const response = await fetch(
-      "https://labkeep-api.labskeep.workers.dev/api/orders/" +
-      encodeURIComponent(order.id) +
-      "/receipt",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": "Bearer " + token
-        },
-        body: JSON.stringify({
-          items: receivedItems
-        })
-      }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok || !data.success) {
-      throw new Error(
-        data.message || "Unable to confirm order receipt."
+    try {
+      const response = await fetch(
+        "https://labkeep-api.labskeep.workers.dev/api/orders/" +
+        encodeURIComponent(order.id) +
+        "/receipt",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token
+          },
+          body: JSON.stringify({
+            items: receivedItems
+          })
+        }
       );
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(
+          data.message || "Unable to confirm order receipt."
+        );
+      }
+
+      closeReceiptModal();
+
+      // Open the next step: inventory update choice.
+      const choiceModal = document.getElementById(
+        "orderInventoryChoiceModal"
+      );
+
+      if (choiceModal) {
+        choiceModal.classList.add("show");
+      }
+
+      // Refresh My Orders and Purchase History.
+      try {
+        await loadProcurementOrders();
+      } catch (refreshError) {
+        console.error("Order list refresh failed:", refreshError);
+      }
+
+    } catch (error) {
+      console.error("Receipt confirmation failed:", error);
+
+      alert(
+        error.message ||
+        "Unable to confirm receipt. Please try again."
+      );
+
+    } finally {
+      confirmButton.disabled = false;
+      confirmButton.textContent = "Yes, I've received it";
     }
-
-    alert(
-      "Receipt confirmed successfully. Your Purchase History will now be updated."
-    );
-
-    await loadProcurementOrders();
-
-  } catch (error) {
-    console.error("Receipt confirmation failed:", error);
-
-    alert(
-      error.message ||
-      "Unable to confirm receipt. Please try again."
-    );
-  }
+  };
 }
-
 function renderProcurementOrders(orders) {
   const orderList = document.getElementById(
     "procurementOrderList"
