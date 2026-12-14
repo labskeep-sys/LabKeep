@@ -4873,6 +4873,75 @@ function confirmProcurementReceipt(order) {
     }
   };
 }
+
+  // SAVE THE MANUAL INVENTORY CHOICE
+async function skipOrderInventoryUpdate() {
+  const order = window.labkeepCurrentReceiptOrder;
+
+  if (!order) {
+    alert("The order could not be identified. Please refresh and try again.");
+    return;
+  }
+
+  const token = sessionStorage.getItem("labkeepSessionToken");
+
+  if (!token) {
+    alert("Please log in again.");
+    return;
+  }
+
+  const button = document.getElementById("skipOrderInventoryUpdate");
+  const modal = document.getElementById("orderInventoryChoiceModal");
+
+  button.disabled = true;
+  button.textContent = "Saving...";
+
+  try {
+    const response = await fetch(
+      "https://labkeep-api.labskeep.workers.dev/api/orders/" +
+      encodeURIComponent(order.id) +
+      "/inventory-choice",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + token
+        },
+        body: JSON.stringify({
+          choice: "manual"
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(
+        data.message || "Unable to save your choice."
+      );
+    }
+
+    modal.classList.remove("show");
+
+    alert("Your choice has been saved. You can update your inventory manually.");
+
+    await loadProcurementOrders();
+
+  } catch (error) {
+    console.error("Manual inventory choice failed:", error);
+    alert(error.message || "Unable to save your choice.");
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "No, I'll do it manually";
+  }
+}
+
+// CONNECT THE MANUAL-ENTRY BUTTON
+document.getElementById("skipOrderInventoryUpdate")
+  ?.addEventListener("click", skipOrderInventoryUpdate);
+
+  
 function renderProcurementOrders(orders) {
   const orderList = document.getElementById(
     "procurementOrderList"
