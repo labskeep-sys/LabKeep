@@ -4824,7 +4824,7 @@ function createProcurementOrderCard(order, historyMode) {
 }
 
 
-/// OPEN THE RECEIPT FORM
+/// OPEN THE RECEIPT CONFIRMATION POPUP
 function confirmProcurementReceipt(order) {
   const modal = document.getElementById("orderReceiptModal");
   const details = document.getElementById("orderReceiptDetails");
@@ -4839,7 +4839,7 @@ function confirmProcurementReceipt(order) {
 
   window.labkeepCurrentReceiptOrder = order;
 
-  // Display each product and its received quantity field.
+  // Show only product names and ordered quantities.
   details.innerHTML = "";
 
   (order.items || []).forEach(function (item) {
@@ -4851,25 +4851,9 @@ function confirmProcurementReceipt(order) {
 
     const quantityInfo = document.createElement("p");
     quantityInfo.textContent =
-      "Ordered: " + Number(item.quantity || 0) +
-      " | Previously received: " +
-      Number(item.receivedQuantity || 0);
+      "Ordered: " + Number(item.quantity || 0);
 
-    const quantityLabel = document.createElement("label");
-    quantityLabel.textContent = "Total quantity received";
-
-    const quantityInput = document.createElement("input");
-    quantityInput.type = "number";
-    quantityInput.min = Number(item.receivedQuantity || 0);
-    quantityInput.max = Number(item.quantity || 0);
-    quantityInput.step = "1";
-    quantityInput.value = Number(item.receivedQuantity || 0);
-    quantityInput.required = true;
-    quantityInput.className = "procurement-receipt-quantity";
-    quantityInput.dataset.itemId = item.id;
-
-    quantityLabel.appendChild(quantityInput);
-    productBlock.append(productName, quantityInfo, quantityLabel);
+    productBlock.append(productName, quantityInfo);
     details.appendChild(productBlock);
   });
 
@@ -4885,7 +4869,7 @@ function confirmProcurementReceipt(order) {
     closeButton.onclick = closeReceiptModal;
   }
 
-  // SUBMIT ALL RECEIVED QUANTITIES
+  // CONFIRM FULL ORDER RECEIPT
   confirmButton.onclick = async function () {
     const token = sessionStorage.getItem("labkeepSessionToken");
 
@@ -4894,55 +4878,21 @@ function confirmProcurementReceipt(order) {
       return;
     }
 
-    const quantityInputs = details.querySelectorAll(
-      ".procurement-receipt-quantity"
-    );
-
-    const receivedItems = [];
-    let totalReceived = 0;
-
-    for (const input of quantityInputs) {
-      const itemId = input.dataset.itemId;
-      const item = order.items.find(function (entry) {
-        return String(entry.id) === String(itemId);
-      });
-
-      const quantity = Number(input.value);
-      const minimum = Number(item.receivedQuantity || 0);
-      const maximum = Number(item.quantity || 0);
-
-      if (
-        !Number.isSafeInteger(quantity) ||
-        quantity < minimum ||
-        quantity > maximum
-      ) {
-        alert(
-          "Enter a whole number between " +
-          minimum + " and " + maximum +
-          " for " + item.name + "."
-        );
-        return;
-      }
-
-      receivedItems.push({
+    const receivedItems = (order.items || []).map(function (item) {
+      return {
         itemId: item.id,
-        receivedQuantity: quantity
-      });
-
-      totalReceived += quantity;
-    }
-
-    if (totalReceived < 1) {
-      alert("Please enter at least one product received.");
-      return;
-    }
+        receivedQuantity: Number(item.quantity || 0)
+      };
+    });
 
     if (
-      !window.confirm(
-        "Confirm these quantities received for order " +
-        (order.orderNumber || order.id) + "?"
+      receivedItems.length === 0 ||
+      receivedItems.some(item =>
+        !Number.isSafeInteger(item.receivedQuantity) ||
+        item.receivedQuantity < 1
       )
     ) {
+      alert("This order has no valid products to confirm.");
       return;
     }
 
@@ -4974,15 +4924,26 @@ function confirmProcurementReceipt(order) {
         );
       }
 
+      // Update the current order locally.
+      order.items.forEach(function (item) {
+        item.receivedQuantity = Number(item.quantity || 0);
+      });
+
+      order.receiptStatus = "received";
+      window.labkeepCurrentReceiptOrder = order;
+
+      // Close receipt popup.
       closeReceiptModal();
 
-      // Open the next step: inventory update choice.
+      // Open inventory choice popup.
       const choiceModal = document.getElementById(
         "orderInventoryChoiceModal"
       );
 
       if (choiceModal) {
         choiceModal.classList.add("show");
+      } else {
+        alert("Receipt saved, but the inventory choice popup could not be opened.");
       }
 
       // Refresh My Orders and Purchase History.
