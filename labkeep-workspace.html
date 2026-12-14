@@ -3344,6 +3344,56 @@
 
   </div>
 </div> 
+
+      <!-- ADD RECEIVED PRODUCTS TO INVENTORY FORM -->
+<div id="orderInventoryFormModal" class="inventory-modal">
+
+  <div class="inventory-modal-content">
+
+    <div class="inventory-modal-header">
+      <div>
+        <h2>Add Received Products to Inventory</h2>
+        <p>
+          Complete the inventory details for the products
+          received in this order.
+        </p>
+      </div>
+
+      <button
+        type="button"
+        id="closeOrderInventoryForm"
+        class="inventory-modal-close">
+        &times;
+      </button>
+    </div>
+
+    <form id="orderInventoryForm">
+
+      <div id="orderInventoryProductsContainer"></div>
+
+      <div class="inventory-modal-actions">
+
+        <button
+          type="submit"
+          id="saveOrderInventoryProducts"
+          class="inventory-primary-button">
+          Save All Products to Inventory
+        </button>
+
+        <button
+          type="button"
+          id="cancelOrderInventoryForm"
+          class="inventory-secondary-button">
+          Cancel
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+
+</div>
       
 
       <!-- OPERATIONS WORKSPACE -->
