@@ -11001,7 +11001,7 @@ if (addProductForm) {
 
   addProductForm.addEventListener(
   "invalid",
-  function(event) {
+  async function (event) {
     alert(
       "Form blocked by field: " +
       (event.target.id || event.target.name || event.target.tagName) +
@@ -11503,12 +11503,64 @@ existingProduct.quantity =
 
       /* Save products */
 
-      saveProducts(products);
+saveProducts(products);
 
 
-      /* Refresh table */
+/* Wait until inventory is successfully saved to the database */
 
-      renderProducts();
+try {
+  await inventorySyncQueue;
+} catch (error) {
+  console.error(
+    "Procurement inventory notification cancelled:",
+    error
+  );
+  return;
+}
+
+
+/* Notify Procurement if this product came from an order */
+
+if (
+  window.parent &&
+  window.parent !== window &&
+  window.parent.labkeepInventoryOrder &&
+  window.parent.labkeepInventoryItem
+) {
+  var procurementOrder =
+    window.parent.labkeepInventoryOrder;
+
+  var procurementItem =
+    window.parent.labkeepInventoryItem;
+
+  var savedProduct = products.find(function(product) {
+    return (
+      product.name.toLowerCase() === productName.toLowerCase() &&
+      product.category === productCategory &&
+      product.unit === productUnit &&
+      (product.bloodBagSize || "") === (productBloodBagSize || "")
+    );
+  });
+
+  if (savedProduct) {
+    window.parent.dispatchEvent(
+      new CustomEvent("labkeep:inventory-product-saved", {
+        detail: {
+          orderId: procurementOrder.id,
+          orderItemId: procurementItem.id,
+          productId: savedProduct.id,
+          productName: savedProduct.name,
+          quantity: Number(productQuantity)
+        }
+      })
+    );
+  }
+}
+
+
+/* Refresh table */
+
+renderProducts();
 
 
       /* Reset edit mode */
