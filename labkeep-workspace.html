@@ -2787,6 +2787,32 @@
     flex-direction: column;
   }
 }
+
+    /* PROCUREMENT INVENTORY STATUS BADGES */
+
+.procurement-inventory-status,
+.procurement-received-status {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 5px 9px;
+  border-radius: 6px;
+  margin-top: 8px;
+  border: 1px solid;
+}
+
+.inventory-added,
+.procurement-received-status {
+  color: #16803c;
+  background: #f0fff4;
+  border-color: #22a447;
+}
+
+.inventory-awaiting {
+  color: #c62828;
+  background: #fff5f5;
+  border-color: #dc3545;
+}
 </style>
 </head>
 
@@ -4820,16 +4846,17 @@ if (!historyMode) {
 
   const inventoryLabel = document.createElement("small");
 
-  inventoryLabel.style.display = "block";
-  inventoryLabel.style.marginTop = "8px";
+  inventoryLabel.className = "procurement-inventory-status";
 
   if (inventoryStatus && inventoryStatus.status === "added") {
 
     inventoryLabel.textContent = "✓ Added to Inventory";
+    inventoryLabel.classList.add("inventory-added");
 
   } else if (receivedQuantity > 0) {
 
     inventoryLabel.textContent = "Awaiting inventory update";
+    inventoryLabel.classList.add("inventory-awaiting");
 
   } else {
 
