@@ -11509,10 +11509,7 @@ saveProducts(products);
 /* Wait until inventory is successfully saved to the database */
 
 try {
-  await Promise.all([
-  inventorySyncQueue,
-  stockInSyncQueue
-]);
+  await inventorySyncQueue;
 } catch (error) {
   console.error(
     "Procurement inventory notification cancelled:",
