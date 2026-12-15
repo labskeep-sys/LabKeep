@@ -4798,35 +4798,78 @@ function createProcurementOrderCard(order, historyMode) {
       itemBlock.appendChild(supplier);
     }
 
-    // INDIVIDUAL PRODUCT RECEIPT BUTTON
-    if (!historyMode) {
-      const remainingQuantity = Math.max(
-        0,
-        orderedQuantity - receivedQuantity
-      );
+    // INDIVIDUAL PRODUCT RECEIPT BUTTON AND INVENTORY STATUS
+if (!historyMode) {
 
-      if (remainingQuantity > 0) {
-        const receiptButton = document.createElement("button");
+  const storageKey = "labkeepInventoryAdditionStatus";
 
-        receiptButton.type = "button";
-        receiptButton.className = "procurement-order-action";
+  let savedStatuses = {};
 
-        receiptButton.textContent =
-          receivedQuantity > 0
-            ? "Have you received the remaining quantity? " + remainingQuantity
-            : "Have you received this product?";
+  try {
+    savedStatuses = JSON.parse(
+      localStorage.getItem(storageKey) || "{}"
+    );
+  } catch (error) {
+    savedStatuses = {};
+  }
 
-        receiptButton.addEventListener("click", function () {
-          confirmProcurementReceipt(order, item);
-        });
+  const itemKey =
+    String(order.id) + "_" + String(item.id);
 
-        itemBlock.appendChild(receiptButton);
-      } else {
-        const receivedLabel = document.createElement("small");
-        receivedLabel.textContent = "Fully received";
-        itemBlock.appendChild(receivedLabel);
-      }
-    }
+  const inventoryStatus = savedStatuses[itemKey];
+
+  const inventoryLabel = document.createElement("small");
+
+  inventoryLabel.style.display = "block";
+  inventoryLabel.style.marginTop = "8px";
+
+  if (inventoryStatus && inventoryStatus.status === "added") {
+
+    inventoryLabel.textContent = "✓ Added to Inventory";
+
+  } else if (receivedQuantity > 0) {
+
+    inventoryLabel.textContent = "Awaiting inventory update";
+
+  } else {
+
+    inventoryLabel.textContent = "Not yet received";
+  }
+
+  itemBlock.appendChild(inventoryLabel);
+
+  const remainingQuantity = Math.max(
+    0,
+    orderedQuantity - receivedQuantity
+  );
+
+  if (remainingQuantity > 0) {
+
+    const receiptButton = document.createElement("button");
+
+    receiptButton.type = "button";
+    receiptButton.className = "procurement-order-action";
+
+    receiptButton.textContent =
+      receivedQuantity > 0
+        ? "Have you received the remaining quantity? " + remainingQuantity
+        : "Have you received this product?";
+
+    receiptButton.addEventListener("click", function () {
+      confirmProcurementReceipt(order, item);
+    });
+
+    itemBlock.appendChild(receiptButton);
+
+  } else {
+
+    const receivedLabel = document.createElement("small");
+
+    receivedLabel.textContent = "Fully received";
+
+    itemBlock.appendChild(receivedLabel);
+  }
+}
 
     details.appendChild(itemBlock);
   });
