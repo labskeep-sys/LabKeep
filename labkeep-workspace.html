@@ -5114,51 +5114,61 @@ document.getElementById("skipOrderInventoryUpdate")
   ?.addEventListener("click", skipOrderInventoryUpdate);
 
   // OPEN THE EXISTING OPERATIONS ADD PRODUCT FORM
+function openProcurementItemInInventory(order, item) {
+
+  if (!order || !item) {
+    alert("The received product could not be identified.");
+    return;
+  }
+
+  const inventoryFrame = document.getElementById(
+    "operationsFrame"
+  );
+
+  if (!inventoryFrame || !inventoryFrame.contentWindow) {
+    alert("The Operations inventory could not be opened.");
+    return;
+  }
+
+  const inventoryWindow = inventoryFrame.contentWindow;
+
+  if (typeof inventoryWindow.openAddProductModal !== "function") {
+    alert("The Operations Add Product form is not ready. Please try again.");
+    return;
+  }
+
+  window.labkeepCurrentReceiptOrder = order;
+  window.labkeepCurrentReceiptItem = item;
+
+  window.labkeepInventoryOrder = order;
+  window.labkeepInventoryItem = item;
+
+  const choiceModal = document.getElementById(
+    "orderInventoryChoiceModal"
+  );
+
+  if (choiceModal) {
+    choiceModal.classList.remove("show");
+  }
+
+  showWorkspaceSection("operations");
+
+  inventoryWindow.openAddProductModal({
+    name: item.name,
+    quantity: Number(item.receivedQuantity || 0),
+    price: Number(item.price || 0)
+  });
+}
+
+
+// EXISTING RECEIPT CHOICE BUTTON
 document.getElementById("addOrderProductsToInventory")
   ?.addEventListener("click", function () {
 
-    const order = window.labkeepCurrentReceiptOrder;
-    const item = window.labkeepCurrentReceiptItem;
-
-    if (!order || !item) {
-      alert("The received product could not be identified. Please confirm receipt again.");
-      return;
-    }
-
-    const choiceModal = document.getElementById(
-      "orderInventoryChoiceModal"
+    openProcurementItemInInventory(
+      window.labkeepCurrentReceiptOrder,
+      window.labkeepCurrentReceiptItem
     );
-
-    const inventoryFrame = document.getElementById(
-      "operationsFrame"
-    );
-
-    if (!inventoryFrame || !inventoryFrame.contentWindow) {
-      alert("The Operations inventory could not be opened.");
-      return;
-    }
-
-    const inventoryWindow = inventoryFrame.contentWindow;
-
-    if (typeof inventoryWindow.openAddProductModal !== "function") {
-      alert("The Operations Add Product form is not ready. Please try again.");
-      return;
-    }
-
-    showWorkspaceSection("operations");
-
-    window.labkeepInventoryOrder = order;
-    window.labkeepInventoryItem = item;
-
-    if (choiceModal) {
-      choiceModal.classList.remove("show");
-    }
-
-    inventoryWindow.openAddProductModal({
-      name: item.name,
-      quantity: Number(window.labkeepCurrentReceiptQuantity || 0),
-      price: Number(item.price || 0)
-    });
 
   });
   
