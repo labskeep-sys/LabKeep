@@ -4910,8 +4910,8 @@ if (
   } else {
 
     const receivedLabel = document.createElement("small");
-
-    receivedLabel.textContent = "Fully received";
+receivedLabel.className = "procurement-received-status";
+receivedLabel.textContent = "✓ Fully received";
 
     itemBlock.appendChild(receivedLabel);
   }
