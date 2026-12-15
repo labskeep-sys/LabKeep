@@ -5075,9 +5075,10 @@ document.getElementById("addOrderProductsToInventory")
   ?.addEventListener("click", function () {
 
     const order = window.labkeepCurrentReceiptOrder;
+    const item = window.labkeepCurrentReceiptItem;
 
-    if (!order) {
-      alert("The order could not be identified. Please refresh and try again.");
+    if (!order || !item) {
+      alert("The received product could not be identified. Please confirm receipt again.");
       return;
     }
 
@@ -5101,19 +5102,20 @@ document.getElementById("addOrderProductsToInventory")
       return;
     }
 
-    // Make Operations visible first.
     showWorkspaceSection("operations");
 
-    // Remember the order being processed.
     window.labkeepInventoryOrder = order;
+    window.labkeepInventoryItem = item;
 
-    // Hide the order choice popup.
     if (choiceModal) {
       choiceModal.classList.remove("show");
     }
 
-    // Open the existing Operations Add Product popup.
-    inventoryWindow.openAddProductModal();
+    inventoryWindow.openAddProductModal({
+      name: item.name,
+      quantity: Number(window.labkeepCurrentReceiptQuantity || 0),
+      price: Number(item.price || 0)
+    });
 
   });
   
