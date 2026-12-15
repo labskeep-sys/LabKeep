@@ -4972,6 +4972,8 @@ function confirmProcurementReceipt(order, selectedItem) {
       }
 
       selectedItem.receivedQuantity = alreadyReceived + receivedNow;
+      
+      window.labkeepCurrentReceiptQuantity = receivedNow;
 
       order.receiptStatus = data.receiptStatus || order.receiptStatus;
 
