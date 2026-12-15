@@ -5058,9 +5058,10 @@ async function skipOrderInventoryUpdate() {
 document.getElementById("skipOrderInventoryUpdate")
   ?.addEventListener("click", skipOrderInventoryUpdate);
 
-  // OPEN THE COMBINED INVENTORY FORM
+  // OPEN THE EXISTING OPERATIONS ADD PRODUCT FORM
 document.getElementById("addOrderProductsToInventory")
   ?.addEventListener("click", function () {
+
     const order = window.labkeepCurrentReceiptOrder;
 
     if (!order) {
@@ -5072,36 +5073,31 @@ document.getElementById("addOrderProductsToInventory")
       "orderInventoryChoiceModal"
     );
 
-    const inventoryModal = document.getElementById(
-      "orderInventoryFormModal"
+    const inventoryFrame = document.getElementById(
+      "operationsFrame"
     );
 
-    if (!inventoryModal) {
-      alert("The inventory form could not be opened.");
+    if (!inventoryFrame || !inventoryFrame.contentWindow) {
+      alert("The Operations inventory could not be opened.");
+      return;
+    }
+
+    const inventoryWindow = inventoryFrame.contentWindow;
+
+    if (typeof inventoryWindow.openAddProductModal !== "function") {
+      alert("The Operations Add Product form is not ready. Please try again.");
       return;
     }
 
     choiceModal.classList.remove("show");
-    inventoryModal.classList.add("show");
 
+    // Remember the order being processed.
     window.labkeepInventoryOrder = order;
+
+    // Open the existing Operations Add Product popup.
+    inventoryWindow.openAddProductModal();
+
   });
-
-// CLOSE THE COMBINED INVENTORY FORM
-function closeOrderInventoryForm() {
-  const modal = document.getElementById("orderInventoryFormModal");
-
-  if (modal) {
-    modal.classList.remove("show");
-  }
-}
-
-document.getElementById("closeOrderInventoryForm")
-  ?.addEventListener("click", closeOrderInventoryForm);
-
-document.getElementById("cancelOrderInventoryForm")
-  ?.addEventListener("click", closeOrderInventoryForm);
-
   
   
 function renderProcurementOrders(orders) {
