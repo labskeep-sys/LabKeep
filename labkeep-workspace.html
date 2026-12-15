@@ -5500,6 +5500,14 @@ window.addEventListener(
 // Load records when the workspace opens.
 loadProcurementOrders();
 
+  // AUTOMATICALLY REFRESH PROCUREMENT ORDERS EVERY 30 SECONDS
+setInterval(function () {
+  if (!document.hidden) {
+    loadProcurementOrders();
+  }
+}, 30000);
+
+  
 // Refresh records when returning to the workspace.
 window.addEventListener("focus", loadProcurementOrders);
 
