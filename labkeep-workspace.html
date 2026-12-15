@@ -4721,6 +4721,7 @@ function setProcurementEmptyState(element, title, message) {
   empty.append(heading, description);
   element.appendChild(empty);
 }
+  
 
 function createProcurementOrderCard(order, historyMode) {
   const card = document.createElement("div");
@@ -4769,9 +4770,12 @@ function createProcurementOrderCard(order, historyMode) {
 
     const description = document.createElement("span");
 
+    const orderedQuantity = Number(item.quantity || 0);
+    const receivedQuantity = Number(item.receivedQuantity || 0);
+
     const quantity = historyMode
-      ? Number(item.receivedQuantity || 0)
-      : Number(item.quantity || 0);
+      ? receivedQuantity
+      : orderedQuantity;
 
     description.textContent =
       quantity + " × " + item.name;
@@ -4792,6 +4796,36 @@ function createProcurementOrderCard(order, historyMode) {
       supplier.className = "procurement-order-supplier";
       supplier.textContent = "Supplier: " + item.supplier;
       itemBlock.appendChild(supplier);
+    }
+
+    // INDIVIDUAL PRODUCT RECEIPT BUTTON
+    if (!historyMode) {
+      const remainingQuantity = Math.max(
+        0,
+        orderedQuantity - receivedQuantity
+      );
+
+      if (remainingQuantity > 0) {
+        const receiptButton = document.createElement("button");
+
+        receiptButton.type = "button";
+        receiptButton.className = "procurement-order-action";
+
+        receiptButton.textContent =
+          receivedQuantity > 0
+            ? "Confirm remaining " + remainingQuantity
+            : "Confirm receipt";
+
+        receiptButton.addEventListener("click", function () {
+          confirmProcurementReceipt(order, item);
+        });
+
+        itemBlock.appendChild(receiptButton);
+      } else {
+        const receivedLabel = document.createElement("small");
+        receivedLabel.textContent = "Fully received";
+        itemBlock.appendChild(receivedLabel);
+      }
     }
 
     details.appendChild(itemBlock);
@@ -4815,33 +4849,6 @@ function createProcurementOrderCard(order, historyMode) {
   footer.append(totalLabel, total);
 
   card.append(top, status, details, footer);
-
-  // Show receipt confirmation only after delivery.
-  const receiptStatus = String(
-    order.receiptStatus || "pending"
-  ).toLowerCase();
-
-  const orderStatus = String(
-    order.orderStatus || ""
-  ).toLowerCase();
-
-  if (
-  !historyMode &&
-  receiptStatus !== "received"
-) {
-    const receiptButton = document.createElement("button");
-
-    receiptButton.type = "button";
-    receiptButton.className = "procurement-order-action";
-
-   receiptButton.textContent = "Have you received your order?";
-
-    receiptButton.addEventListener("click", function () {
-      confirmProcurementReceipt(order);
-    });
-
-    card.appendChild(receiptButton);
-  }
 
   return card;
 }
