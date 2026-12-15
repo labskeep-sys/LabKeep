@@ -4855,7 +4855,7 @@ function createProcurementOrderCard(order, historyMode) {
 
 
 /// OPEN THE RECEIPT CONFIRMATION POPUP
-function confirmProcurementReceipt(order) {
+function confirmProcurementReceipt(order, selectedItem) {
   const modal = document.getElementById("orderReceiptModal");
   const details = document.getElementById("orderReceiptDetails");
   const confirmButton = document.getElementById("confirmOrderReceived");
@@ -4867,25 +4867,47 @@ function confirmProcurementReceipt(order) {
     return;
   }
 
-  window.labkeepCurrentReceiptOrder = order;
+  if (!selectedItem) {
+    alert("The selected product could not be identified.");
+    return;
+  }
 
-  // Show only product names and ordered quantities.
+  window.labkeepCurrentReceiptOrder = order;
+  window.labkeepCurrentReceiptItem = selectedItem;
+
+  const orderedQuantity = Number(selectedItem.quantity || 0);
+  const alreadyReceived = Number(selectedItem.receivedQuantity || 0);
+  const remainingQuantity = orderedQuantity - alreadyReceived;
+
   details.innerHTML = "";
 
-  (order.items || []).forEach(function (item) {
-    const productBlock = document.createElement("div");
-    productBlock.className = "procurement-receipt-item";
+  const productName = document.createElement("strong");
+  productName.textContent = selectedItem.name;
 
-    const productName = document.createElement("strong");
-    productName.textContent = item.name;
+  const quantityInfo = document.createElement("p");
+  quantityInfo.textContent =
+    "Ordered: " + orderedQuantity +
+    " | Already received: " + alreadyReceived +
+    " | Remaining: " + remainingQuantity;
 
-    const quantityInfo = document.createElement("p");
-    quantityInfo.textContent =
-      "Ordered: " + Number(item.quantity || 0);
+  const receivedLabel = document.createElement("label");
+  receivedLabel.textContent = "Quantity received now";
+  receivedLabel.style.display = "block";
+  receivedLabel.style.marginTop = "12px";
 
-    productBlock.append(productName, quantityInfo);
-    details.appendChild(productBlock);
-  });
+  const receivedInput = document.createElement("input");
+  receivedInput.type = "number";
+  receivedInput.min = "1";
+  receivedInput.max = String(remainingQuantity);
+  receivedInput.step = "1";
+  receivedInput.value = String(remainingQuantity);
+  receivedInput.required = true;
+  receivedInput.style.width = "100%";
+  receivedInput.style.padding = "10px";
+  receivedInput.style.marginTop = "6px";
+
+  receivedLabel.appendChild(receivedInput);
+  details.append(productName, quantityInfo, receivedLabel);
 
   modal.classList.add("show");
 
@@ -4899,7 +4921,6 @@ function confirmProcurementReceipt(order) {
     closeButton.onclick = closeReceiptModal;
   }
 
-  // CONFIRM FULL ORDER RECEIPT
   confirmButton.onclick = async function () {
     const token = sessionStorage.getItem("labkeepSessionToken");
 
@@ -4908,21 +4929,14 @@ function confirmProcurementReceipt(order) {
       return;
     }
 
-    const receivedItems = (order.items || []).map(function (item) {
-      return {
-        itemId: item.id,
-        receivedQuantity: Number(item.quantity || 0)
-      };
-    });
+    const receivedNow = Number(receivedInput.value);
 
     if (
-      receivedItems.length === 0 ||
-      receivedItems.some(item =>
-        !Number.isSafeInteger(item.receivedQuantity) ||
-        item.receivedQuantity < 1
-      )
+      !Number.isSafeInteger(receivedNow) ||
+      receivedNow < 1 ||
+      receivedNow > remainingQuantity
     ) {
-      alert("This order has no valid products to confirm.");
+      alert("Enter a valid quantity between 1 and " + remainingQuantity + ".");
       return;
     }
 
@@ -4941,7 +4955,10 @@ function confirmProcurementReceipt(order) {
             "Authorization": "Bearer " + token
           },
           body: JSON.stringify({
-            items: receivedItems
+            items: [{
+              itemId: selectedItem.id,
+              receivedQuantity: alreadyReceived + receivedNow
+            }]
           })
         }
       );
@@ -4950,46 +4967,32 @@ function confirmProcurementReceipt(order) {
 
       if (!response.ok || !data.success) {
         throw new Error(
-          data.message || "Unable to confirm order receipt."
+          data.message || "Unable to confirm product receipt."
         );
       }
 
-      // Update the current order locally.
-      order.items.forEach(function (item) {
-        item.receivedQuantity = Number(item.quantity || 0);
-      });
+      selectedItem.receivedQuantity = alreadyReceived + receivedNow;
 
-      order.receiptStatus = "received";
+      order.receiptStatus = data.receiptStatus || order.receiptStatus;
+
       window.labkeepCurrentReceiptOrder = order;
+      window.labkeepCurrentReceiptItem = selectedItem;
 
-      // Close receipt popup.
       closeReceiptModal();
 
-      // Open inventory choice popup.
       const choiceModal = document.getElementById(
         "orderInventoryChoiceModal"
       );
 
       if (choiceModal) {
         choiceModal.classList.add("show");
-      } else {
-        alert("Receipt saved, but the inventory choice popup could not be opened.");
       }
 
-      // Refresh My Orders and Purchase History.
-      try {
-        await loadProcurementOrders();
-      } catch (refreshError) {
-        console.error("Order list refresh failed:", refreshError);
-      }
+      await loadProcurementOrders();
 
     } catch (error) {
-      console.error("Receipt confirmation failed:", error);
-
-      alert(
-        error.message ||
-        "Unable to confirm receipt. Please try again."
-      );
+      console.error("Product receipt confirmation failed:", error);
+      alert(error.message || "Unable to confirm product receipt.");
 
     } finally {
       confirmButton.disabled = false;
