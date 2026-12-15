@@ -4813,8 +4813,8 @@ function createProcurementOrderCard(order, historyMode) {
 
         receiptButton.textContent =
           receivedQuantity > 0
-            ? "Confirm remaining " + remainingQuantity
-            : "Confirm receipt";
+            ? "Have you received the remaining quantity? " + remainingQuantity
+            : "Have you received the product?";
 
         receiptButton.addEventListener("click", function () {
           confirmProcurementReceipt(order, item);
