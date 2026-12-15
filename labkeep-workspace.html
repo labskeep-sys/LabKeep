@@ -5089,10 +5089,16 @@ document.getElementById("addOrderProductsToInventory")
       return;
     }
 
-    choiceModal.classList.remove("show");
+    // Make Operations visible first.
+    showWorkspaceSection("operations");
 
     // Remember the order being processed.
     window.labkeepInventoryOrder = order;
+
+    // Hide the order choice popup.
+    if (choiceModal) {
+      choiceModal.classList.remove("show");
+    }
 
     // Open the existing Operations Add Product popup.
     inventoryWindow.openAddProductModal();
