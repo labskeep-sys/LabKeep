@@ -5239,6 +5239,46 @@ function renderProcurementOrders(orders) {
     )
   );
 
+  // COUNT ITEMS AWAITING INVENTORY UPDATES
+let inventoryStatuses = {};
+
+try {
+  inventoryStatuses = JSON.parse(
+    localStorage.getItem("labkeepInventoryAdditionStatus") || "{}"
+  );
+} catch (error) {
+  inventoryStatuses = {};
+}
+
+const awaitingInventoryUpdates = orders.reduce(
+  (total, order) => {
+    return total + (order.items || []).filter(item => {
+      const received = Number(item.receivedQuantity || 0);
+
+      if (received <= 0) return false;
+
+      const itemKey = String(order.id) + "_" + String(item.id);
+      const inventoryStatus = inventoryStatuses[itemKey];
+
+      const addedQuantity =
+        inventoryStatus && inventoryStatus.status === "added"
+          ? Number(inventoryStatus.quantity || 0)
+          : 0;
+
+      return received > addedQuantity;
+    }).length;
+  },
+  0
+);
+
+const notificationCount = document.getElementById(
+  "awaitingInventoryUpdateCount"
+);
+
+if (notificationCount) {
+  notificationCount.textContent = awaitingInventoryUpdates;
+}
+
   // MY ORDERS SUMMARY
   const setCount = (id, value) => {
     const element = document.getElementById(id);
