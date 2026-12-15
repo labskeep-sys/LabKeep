@@ -8780,8 +8780,11 @@ function renderTestRecords() {
 
   addProductModal.style.removeProperty("display");
 
-  addProductModal.classList.add("show");
+ addProductModal.classList.add("show");
 }
+
+// Make the existing Operations popup accessible to the workspace.
+window.openAddProductModal = openAddProductModal;
       
       function closeAddProductModalWindow() {
 
