@@ -8781,6 +8781,31 @@ function renderTestRecords() {
   addProductModal.style.removeProperty("display");
 
  addProductModal.classList.add("show");
+
+        // Pre-fill the existing Operations form when a product
+// is being added from Procurement.
+if (receivedProduct) {
+
+  const nameField = document.getElementById("productName");
+  const quantityField = document.getElementById("productQuantity");
+  const costField = document.getElementById("productCost");
+
+  if (nameField) {
+    nameField.value = receivedProduct.name || "";
+  }
+
+  if (quantityField) {
+    quantityField.value = receivedProduct.quantity ?? "";
+  }
+
+  if (costField) {
+    costField.value = receivedProduct.price ?? "";
+  }
+
+  if (typeof updateProductBloodBagSizeVisibility === "function") {
+    updateProductBloodBagSizeVisibility();
+  }
+}
 }
 
 // Make the existing Operations popup accessible to the workspace.
