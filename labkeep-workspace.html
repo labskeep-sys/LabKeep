@@ -4838,6 +4838,25 @@ if (!historyMode) {
 
   itemBlock.appendChild(inventoryLabel);
 
+  // SHOW ADD TO INVENTORY BUTTON WHEN RECEIVED
+if (
+  receivedQuantity > 0 &&
+  (!inventoryStatus || inventoryStatus.status !== "added")
+) {
+  const addInventoryButton = document.createElement("button");
+
+  addInventoryButton.type = "button";
+  addInventoryButton.className = "procurement-order-action";
+
+  addInventoryButton.textContent = "Add to Inventory";
+
+  addInventoryButton.addEventListener("click", function () {
+    openProcurementItemInInventory(order, item);
+  });
+
+  itemBlock.appendChild(addInventoryButton);
+}
+
   const remainingQuantity = Math.max(
     0,
     orderedQuantity - receivedQuantity
