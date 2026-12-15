@@ -5300,6 +5300,59 @@ async function loadProcurementOrders() {
   }
 }
 
+  // LISTEN FOR SUCCESSFUL INVENTORY ADDITIONS FROM OPERATIONS
+window.addEventListener(
+  "labkeep:inventory-product-saved",
+  function(event) {
+
+    const detail = event.detail || {};
+
+    if (!detail.orderId || !detail.orderItemId || !detail.productId) {
+      console.error(
+        "Inventory notification is missing required details.",
+        detail
+      );
+      return;
+    }
+
+    const storageKey = "labkeepInventoryAdditionStatus";
+
+    let savedStatuses = {};
+
+    try {
+      savedStatuses = JSON.parse(
+        localStorage.getItem(storageKey) || "{}"
+      );
+    } catch (error) {
+      savedStatuses = {};
+    }
+
+    const itemKey =
+      String(detail.orderId) + "_" +
+      String(detail.orderItemId);
+
+    savedStatuses[itemKey] = {
+      status: "added",
+      productId: detail.productId,
+      productName: detail.productName || "",
+      quantity: Number(detail.quantity || 0),
+      recordedAt: new Date().toISOString()
+    };
+
+    localStorage.setItem(
+      storageKey,
+      JSON.stringify(savedStatuses)
+    );
+
+    console.log(
+      "Procurement received inventory confirmation:",
+      detail
+    );
+
+    loadProcurementOrders();
+  }
+);
+
 // Load records when the workspace opens.
 loadProcurementOrders();
 
