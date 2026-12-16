@@ -10519,13 +10519,23 @@ function findInventoryProductForUsage(material, products) {
   var materialKeywords =
     getKeywords(materialName);
 
+  // Ignore generic wording that does not identify
+  // the actual laboratory product.
+  var nonSpecificWords = [
+    "disposable"
+  ];
+
+  materialKeywords = materialKeywords.filter(function (word) {
+    return !nonSpecificWords.includes(word);
+  });
+
   if (materialKeywords.length === 0) {
     return null;
   }
 
 
-  // Find products containing every keyword
-  // specified by the test material.
+  // Find products containing all meaningful material keywords.
+  // Product specifications such as size and additives must still match.
   var matches = products.filter(function (product) {
 
     var productKeywords =
