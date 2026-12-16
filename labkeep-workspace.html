@@ -2831,6 +2831,105 @@
   background: #fff5f5;
   border-color: #dc3545;
 }
+
+    /* ========================================
+   LABKEEP NOTIFICATION SETUP MODAL
+======================================== */
+
+.notification-setup-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: rgba(5, 18, 55, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.notification-setup-overlay[hidden] {
+  display: none !important;
+}
+
+.notification-setup-modal {
+  width: 100%;
+  max-width: 440px;
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 32px 26px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+  text-align: center;
+}
+
+.notification-setup-icon {
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #eef3ff;
+  border-radius: 50%;
+  font-size: 26px;
+}
+
+.notification-setup-modal h2 {
+  color: #0b1f5c;
+  font-size: 23px;
+  margin: 0 0 12px;
+}
+
+.notification-setup-modal > p {
+  color: #64708a;
+  font-size: 14px;
+  line-height: 1.6;
+  margin-bottom: 22px;
+}
+
+.notification-email-display {
+  text-align: left;
+  margin-bottom: 16px;
+}
+
+.notification-email-display label {
+  display: block;
+  color: #0b1f5c;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.notification-email-display input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px 14px;
+  border: 1px solid #dce3f1;
+  border-radius: 9px;
+  background: #f8faff;
+  color: #33415f;
+  font-size: 14px;
+}
+
+.notification-setup-modal .notification-setup-note {
+  font-size: 12px;
+  margin-bottom: 22px;
+}
+
+.notification-setup-modal button {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 9px;
+  background: #1237d8;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.notification-setup-modal button:hover {
+  background: #0b1f5c;
+}
 </style>
 </head>
 
@@ -5583,6 +5682,40 @@ window.addEventListener("focus", function() {
     });
   });
 </script>
+
+  <!-- LABKEEP NOTIFICATION SETUP MODAL -->
+<div id="notificationSetupModal" class="notification-setup-overlay" hidden>
+  <div class="notification-setup-modal" role="dialog" aria-modal="true" aria-labelledby="notificationSetupTitle">
+
+    <div class="notification-setup-icon">🔔</div>
+
+    <h2 id="notificationSetupTitle">Stay updated with LabKeep</h2>
+
+    <p>
+      Receive important updates about your laboratory's inventory,
+      supplies and operations.
+    </p>
+
+    <div class="notification-email-display">
+      <label for="notificationSetupEmail">Primary notification email</label>
+      <input
+        type="email"
+        id="notificationSetupEmail"
+        readonly
+      >
+    </div>
+
+    <p class="notification-setup-note">
+      You can configure additional notification channels in your workspace settings.
+    </p>
+
+    <button type="button" id="completeNotificationSetup">
+      Continue
+    </button>
+
+  </div>
+</div>
+<!-- END LABKEEP NOTIFICATION SETUP MODAL -->
 
 </body>
 </html>
