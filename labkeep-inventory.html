@@ -6677,25 +6677,17 @@ function applyTestUsageStockDeductions(record) {
 
 
       alert(
-  "LABKEEP MATCH CHECK\n\n" +
-  "Material: " + material.name + "\n" +
-  "Normalized name: " +
-  normalizeInventoryName(material.name) + "\n\n" +
-  "Matching inventory products:\n" +
+  "LABKEEP INVENTORY DATA CHECK\n\n" +
+  "Number of products received: " + products.length +
+  "\n\nProduct names received:\n" +
   JSON.stringify(
-    products
-      .filter(function(product) {
-        return normalizeInventoryName(product.name) ===
-          normalizeInventoryName(material.name);
-      })
-      .map(function(product) {
-        return {
-          name: product.name,
-          id: product.id,
-          unit: product.stockUnit || product.unit,
-          quantity: product.quantity
-        };
-      }),
+    products.map(function(product) {
+      return {
+        name: product.name,
+        id: product.id,
+        quantity: product.quantity
+      };
+    }),
     null,
     2
   )
