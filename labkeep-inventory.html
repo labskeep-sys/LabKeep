@@ -6676,24 +6676,31 @@ function applyTestUsageStockDeductions(record) {
   );
 
 
-      console.log("LABKEEP MATCH CHECK", {
-  materialName: material.name,
-  normalizedMaterialName: normalizeInventoryName(material.name),
-  matchingProducts: products
-    .filter(function(product) {
-      return normalizeInventoryName(product.name) ===
-        normalizeInventoryName(material.name);
-    })
-    .map(function(product) {
-      return {
-        name: product.name,
-        id: product.id,
-        unit: product.stockUnit || product.unit,
-        quantity: product.quantity
-      };
-    })
-});
-
+      alert(
+  "LABKEEP MATCH CHECK\n\n" +
+  "Material: " + material.name + "\n" +
+  "Normalized name: " +
+  normalizeInventoryName(material.name) + "\n\n" +
+  "Matching inventory products:\n" +
+  JSON.stringify(
+    products
+      .filter(function(product) {
+        return normalizeInventoryName(product.name) ===
+          normalizeInventoryName(material.name);
+      })
+      .map(function(product) {
+        return {
+          name: product.name,
+          id: product.id,
+          unit: product.stockUnit || product.unit,
+          quantity: product.quantity
+        };
+      }),
+    null,
+    2
+  )
+);
+      
 
       if (!product) {
 
