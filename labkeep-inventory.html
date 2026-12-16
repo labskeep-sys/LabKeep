@@ -6676,6 +6676,25 @@ function applyTestUsageStockDeductions(record) {
   );
 
 
+      console.log("LABKEEP MATCH CHECK", {
+  materialName: material.name,
+  normalizedMaterialName: normalizeInventoryName(material.name),
+  matchingProducts: products
+    .filter(function(product) {
+      return normalizeInventoryName(product.name) ===
+        normalizeInventoryName(material.name);
+    })
+    .map(function(product) {
+      return {
+        name: product.name,
+        id: product.id,
+        unit: product.stockUnit || product.unit,
+        quantity: product.quantity
+      };
+    })
+});
+
+
       if (!product) {
 
         shortages.push({
