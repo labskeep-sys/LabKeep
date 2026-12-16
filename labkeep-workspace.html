@@ -3889,6 +3889,73 @@ if (changeNotificationEmailButton) {
   });
 }
 
+      // Save the proposed email address for verification.
+if (saveNotificationEmailButton) {
+  saveNotificationEmailButton.addEventListener("click", async function () {
+
+    const newEmail = notificationEmail.value.trim().toLowerCase();
+    const currentEmail = String(laboratory.email || "").toLowerCase();
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)) {
+      alert("Please enter a valid email address.");
+      notificationEmail.focus();
+      return;
+    }
+
+    if (newEmail === currentEmail) {
+      alert("This is already your current notification email.");
+      return;
+    }
+
+    const token = sessionStorage.getItem("labkeepSessionToken");
+
+    saveNotificationEmailButton.disabled = true;
+    saveNotificationEmailButton.textContent = "Saving...";
+
+    try {
+      const response = await fetch(
+        "https://labkeep-api.labskeep.workers.dev/api/notification-email",
+        {
+          method: "POST",
+          headers: {
+            "Authorization": "Bearer " + token,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            email: newEmail
+          })
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(
+          result.message || "Unable to save the new email address."
+        );
+      }
+
+      alert(
+        "Your new email address has been submitted for verification. Your current email remains active until verification is implemented."
+      );
+
+      notificationEmail.value = laboratory.email;
+      notificationEmail.readOnly = true;
+
+      saveNotificationEmailButton.hidden = true;
+      changeNotificationEmailButton.hidden = false;
+
+    } catch (error) {
+      console.error("Email change failed:", error);
+      alert(error.message || "Unable to save your email address.");
+
+    } finally {
+      saveNotificationEmailButton.disabled = false;
+      saveNotificationEmailButton.textContent = "Save email address";
+    }
+  });
+}
+
 // Show the prompt only when setup has not been completed.
 if (
   laboratory.notificationSetupCompleted !== true &&
