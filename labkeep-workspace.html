@@ -2930,6 +2930,27 @@
 .notification-setup-modal button:hover {
   background: #0b1f5c;
 }
+
+    .notification-email-display .change-notification-email {
+  display: inline-block;
+  width: auto;
+  margin-top: 10px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: #1237d8;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+}
+
+.notification-email-display .change-notification-email:hover {
+  background: transparent;
+  color: #0b1f5c;
+  text-decoration: underline;
+}
+    
 </style>
 </head>
 
@@ -5791,13 +5812,31 @@ window.addEventListener("focus", function() {
     </p>
 
     <div class="notification-email-display">
-      <label for="notificationSetupEmail">Primary notification email</label>
-      <input
-        type="email"
-        id="notificationSetupEmail"
-        readonly
-      >
-    </div>
+  <label for="notificationSetupEmail">Primary notification email</label>
+
+  <input
+    type="email"
+    id="notificationSetupEmail"
+    readonly
+  >
+
+  <button
+    type="button"
+    id="changeNotificationEmail"
+    class="change-notification-email"
+  >
+    Change email address
+  </button>
+
+      <button
+  type="button"
+  id="saveNotificationEmail"
+  hidden
+>
+  Save email address
+</button>
+      
+</div>
 
     <p class="notification-setup-note">
       You can configure additional notification channels in your workspace settings.
