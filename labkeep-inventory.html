@@ -6676,24 +6676,6 @@ function applyTestUsageStockDeductions(record) {
   );
 
 
-      alert(
-  "LABKEEP INVENTORY DATA CHECK\n\n" +
-  "Number of products received: " + products.length +
-  "\n\nProduct names received:\n" +
-  JSON.stringify(
-    products.map(function(product) {
-      return {
-        name: product.name,
-        id: product.id,
-        quantity: product.quantity
-      };
-    }),
-    null,
-    2
-  )
-);
-      
-
       if (!product) {
 
         shortages.push({
