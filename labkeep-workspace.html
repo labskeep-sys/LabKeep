@@ -3822,6 +3822,99 @@ const requestedSection = new URLSearchParams(window.location.search)
 
 showWorkspaceSection(requestedSection || "overview");
 
+      // ========================================
+// LABKEEP FIRST-TIME NOTIFICATION SETUP
+// ========================================
+
+const laboratory = JSON.parse(
+  sessionStorage.getItem("labkeepLaboratory") || "{}"
+);
+
+const notificationModal = document.getElementById(
+  "notificationSetupModal"
+);
+
+const notificationEmail = document.getElementById(
+  "notificationSetupEmail"
+);
+
+const completeNotificationButton = document.getElementById(
+  "completeNotificationSetup"
+);
+
+// Show the prompt only when setup has not been completed.
+if (
+  laboratory.notificationSetupCompleted !== true &&
+  notificationModal &&
+  notificationEmail
+) {
+  notificationEmail.value = laboratory.email || "";
+  notificationModal.hidden = false;
+}
+
+      // Save notification setup when Continue is clicked.
+if (completeNotificationButton && notificationModal) {
+
+  completeNotificationButton.addEventListener("click", async function () {
+
+    const token = sessionStorage.getItem("labkeepSessionToken");
+
+    completeNotificationButton.disabled = true;
+    completeNotificationButton.textContent = "Saving...";
+
+    try {
+      const response = await fetch(
+        "https://labkeep-api.labskeep.workers.dev/api/notification-setup",
+        {
+          method: "POST",
+          headers: {
+            "Authorization": "Bearer " + token,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({})
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(
+          result.message || "Unable to save notification setup."
+        );
+      }
+
+      // Update the saved laboratory session.
+      const savedLaboratory = JSON.parse(
+        sessionStorage.getItem("labkeepLaboratory") || "{}"
+      );
+
+      savedLaboratory.notificationSetupCompleted = true;
+
+      sessionStorage.setItem(
+        "labkeepLaboratory",
+        JSON.stringify(savedLaboratory)
+      );
+
+      // Close the notification prompt.
+      notificationModal.hidden = true;
+
+    } catch (error) {
+
+      console.error("Notification setup error:", error);
+
+      alert(
+        "We couldn't save your notification setup. Please try again."
+      );
+
+    } finally {
+
+      completeNotificationButton.disabled = false;
+      completeNotificationButton.textContent = "Continue";
+
+    }
+  });
+}
+
 document.documentElement.style.visibility = "visible";
 
     } catch (error) {
