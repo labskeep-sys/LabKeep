@@ -3845,6 +3845,7 @@ const completeNotificationButton = document.getElementById(
 // Show the prompt only when setup has not been completed.
 if (
   laboratory.notificationSetupCompleted !== true &&
+  laboratory.email &&
   notificationModal &&
   notificationEmail
 ) {
