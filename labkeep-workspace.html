@@ -2950,6 +2950,11 @@
   color: #0b1f5c;
   text-decoration: underline;
 }
+
+    .notification-email-display .change-notification-email[hidden],
+#saveNotificationEmail[hidden] {
+  display: none !important;
+}
     
 </style>
 </head>
@@ -3862,6 +3867,27 @@ const notificationEmail = document.getElementById(
 const completeNotificationButton = document.getElementById(
   "completeNotificationSetup"
 );
+
+      const changeNotificationEmailButton = document.getElementById(
+  "changeNotificationEmail"
+);
+
+const saveNotificationEmailButton = document.getElementById(
+  "saveNotificationEmail"
+);
+
+      // Allow the laboratory to edit its notification email.
+if (changeNotificationEmailButton) {
+  changeNotificationEmailButton.addEventListener("click", function () {
+
+    notificationEmail.readOnly = false;
+    notificationEmail.focus();
+
+    changeNotificationEmailButton.hidden = true;
+    saveNotificationEmailButton.hidden = false;
+
+  });
+}
 
 // Show the prompt only when setup has not been completed.
 if (
