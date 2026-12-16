@@ -10399,83 +10399,136 @@ function normalizeInventoryName(name) {
 
 function findInventoryProductForUsage(material, products) {
 
-var materialName =
-normalizeInventoryName(material.name);
+  var materialName =
+    normalizeInventoryName(material.name);
 
-if (!materialName) {
-return null;
-}
-
-// Recognize blood bags separately from other materials.
-var isBloodBagUsage =
-materialName.includes("blood bag") ||
-materialName.includes("blood collection bag") ||
-materialName.includes("blood collection/donation bag");
-
-if (isBloodBagUsage) {
-
-// Prefer the size explicitly saved with the usage record.
-var requiredSize =
-  normalizeInventoryName(material.bloodBagSize)
-    .replace(/\s+/g, "");
-// Fall back to the material name if necessary.
-if (!requiredSize) {
-  var sizeMatch =
-    materialName.match(/\b(450|250|50)\s*ml\b/i);
-  if (sizeMatch) {
-    requiredSize = sizeMatch[1] + "ml";
+  if (!materialName) {
+    return null;
   }
-}
-if (!requiredSize) {
-  return null;
-}
-var bloodBagMatches =
-  products.filter(function (product) {
-    var productName =
-      normalizeInventoryName(product.name);
-    var isBloodBagProduct =
-      productName.includes("blood bag") ||
-      productName.includes("blood collection bag") ||
-      productName.includes("blood collection/donation bag");
-    if (!isBloodBagProduct) {
-      return false;
-    }
-    // Check the dedicated size property.
-    var savedProductSize =
-      normalizeInventoryName(product.bloodBagSize)
+
+  // Keep blood bag matching separate and size-specific.
+  var isBloodBagUsage =
+    materialName.includes("blood bag") ||
+    materialName.includes("blood collection bag") ||
+    materialName.includes("blood collection/donation bag");
+
+  if (isBloodBagUsage) {
+
+    var requiredSize =
+      normalizeInventoryName(material.bloodBagSize)
         .replace(/\s+/g, "");
-    // Also check whether the size is included in the name.
-    var productNameSizeMatch =
-      productName.match(/\b(450|250|50)\s*ml\b/i);
-    var nameSize =
-      productNameSizeMatch
+
+    if (!requiredSize) {
+      var sizeMatch =
+        materialName.match(/\b(450|250|50)\s*ml\b/i);
+
+      if (sizeMatch) {
+        requiredSize = sizeMatch[1] + "ml";
+      }
+    }
+
+    if (!requiredSize) return null;
+
+    var bloodBagMatches = products.filter(function (product) {
+
+      var productName =
+        normalizeInventoryName(product.name);
+
+      var isBloodBagProduct =
+        productName.includes("blood bag") ||
+        productName.includes("blood collection bag") ||
+        productName.includes("blood collection/donation bag");
+
+      if (!isBloodBagProduct) return false;
+
+      var savedProductSize =
+        normalizeInventoryName(product.bloodBagSize)
+          .replace(/\s+/g, "");
+
+      var productNameSizeMatch =
+        productName.match(/\b(450|250|50)\s*ml\b/i);
+
+      var nameSize = productNameSizeMatch
         ? productNameSizeMatch[1] + "ml"
         : "";
-    return (
-      savedProductSize === requiredSize ||
-      nameSize === requiredSize
-    );
+
+      return (
+        savedProductSize === requiredSize ||
+        nameSize === requiredSize
+      );
+
+    });
+
+    return bloodBagMatches.length === 1
+      ? bloodBagMatches[0]
+      : null;
+  }
+
+
+  // Normalize product names into comparable keywords.
+  function getKeywords(name) {
+
+    var normalized = String(name || "")
+      .toLowerCase()
+      .replace(/[µμ]/g, "u")
+      .replace(/(\d)(ml|ul|l|mg|kg|mm|cm|g)\b/g, "$1 $2")
+      .replace(/[^a-z0-9]+/g, " ")
+      .trim();
+
+    var aliases = {
+      "gloves": "glove",
+      "syringes": "syringe",
+      "tubes": "tube",
+      "needles": "needle",
+      "slides": "slide",
+      "bottles": "bottle",
+      "vials": "vial",
+      "swabs": "swab",
+      "lancets": "lancet",
+      "tips": "tip",
+      "strips": "strip",
+      "cuvettes": "cuvette",
+      "kits": "kit"
+    };
+
+    return normalized.split(/\s+/).map(function (word) {
+      return aliases[word] || word;
+    });
+
+  }
+
+
+  var materialKeywords =
+    getKeywords(materialName);
+
+  if (materialKeywords.length === 0) {
+    return null;
+  }
+
+
+  // Find products containing every keyword
+  // specified by the test material.
+  var matches = products.filter(function (product) {
+
+    var productKeywords =
+      getKeywords(product.name);
+
+    return materialKeywords.every(function (word) {
+
+      return productKeywords.includes(word);
+
+    });
+
   });
-// Never deduct from an ambiguous product.
-if (bloodBagMatches.length !== 1) {
-  return null;
-}
-return bloodBagMatches[0];
 
-}
 
-// Keep the existing exact-name matching for all other materials.
-var matches =
-products.filter(function (product) {
+  // Never guess when more than one product matches.
+  if (matches.length !== 1) {
+    return null;
+  }
 
-  return normalizeInventoryName(product.name) === materialName;
-});
+  return matches[0];
 
-if (matches.length !== 1) {
-return null;
-}
-
-return matches[0];
 }
 
       
