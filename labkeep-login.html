@@ -230,6 +230,70 @@ window.location.href =
     button.textContent = "Log in to LabKeep";
   }
 });
+
+    // Resend email verification link.
+    document.getElementById("resendVerificationButton")
+      .addEventListener("click", async function () {
+
+        const button = this;
+
+        const labName = document.getElementById("labName").value.trim();
+        const password = document.getElementById("password").value;
+
+        if (!labName || !password) {
+          showMessage(
+            "Please enter your laboratory name and password first.",
+            "error"
+          );
+          return;
+        }
+
+        button.disabled = true;
+        button.textContent = "Sending verification email...";
+
+        try {
+          const response = await fetch(
+            LABKEEP_API_URL + "/api/resend-verification",
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json"
+              },
+              body: JSON.stringify({
+                name: labName,
+                password: password
+              })
+            }
+          );
+
+          const data = await response.json();
+
+          if (!response.ok || !data.success) {
+            throw new Error(
+              data.message || "Unable to resend verification email."
+            );
+          }
+
+          showMessage(
+            data.message,
+            "success"
+          );
+
+          button.textContent = "Verification Email Sent";
+
+        } catch (error) {
+          showMessage(
+            error.message || "Unable to resend verification email.",
+            "error"
+          );
+
+          button.textContent = "Resend Verification Email";
+
+        } finally {
+          button.disabled = false;
+        }
+      });
+    
   </script>
 </body>
 </html>
