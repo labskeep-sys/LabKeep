@@ -163,11 +163,27 @@
     );
     const data = await response.json();
     if (!response.ok || !data.success) {
-      showMessage(
-        data.message || "Login failed. Check your laboratory name and password.",
-        "error"
-      );
-      return;
+
+  showMessage(
+    data.message || "Login failed. Check your laboratory name and password.",
+    "error"
+  );
+
+  const resendContainer = document.getElementById(
+    "resendVerificationContainer"
+  );
+
+  if (
+    response.status === 403 &&
+    data.emailVerified === false
+  ) {
+    resendContainer.hidden = false;
+  } else {
+    resendContainer.hidden = true;
+  }
+
+  return;
+}
     }
     if (!data.token) {
       showMessage(
