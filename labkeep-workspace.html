@@ -3858,6 +3858,7 @@
   const overview = document.getElementById("overview");
   const procurement = document.getElementById("procurement");
   const operations = document.getElementById("operations");
+  const growth = document.getElementById("growth");
 
   // Show the correct main workspace section.
   if (overview) {
@@ -3877,6 +3878,11 @@
       section === "operations" ? "block" : "none";
   }
 
+      if (growth) {
+  growth.style.display =
+    section === "growth" ? "block" : "none";
+}
+
   // Highlight the selected sidebar item.
   document.querySelectorAll(".sidebar-link").forEach(link => {
     const linkSection = link.getAttribute("href").replace("#", "");
@@ -3888,7 +3894,8 @@
   if (
     section !== "overview" &&
     section !== "procurement" &&
-    section !== "operations"
+    section !== "operations" &&
+    section !== "growth"
   ) {
     const target = document.getElementById(section);
 
