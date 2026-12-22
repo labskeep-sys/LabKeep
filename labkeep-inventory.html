@@ -6675,6 +6675,24 @@ function applyTestUsageStockDeductions(record) {
     products
   );
 
+      console.log("LABKEEP TEST USAGE MATCH DEBUG", {
+  materialName: material.name,
+  requiredQuantity: requiredQuantity,
+  requiredUnit: requiredUnit,
+
+  inventoryProducts: products.map(function (p) {
+    return {
+      name: p.name,
+      stockUnit: p.stockUnit,
+      unit: p.unit,
+      quantity: p.quantity,
+      batches: p.batches
+    };
+  }),
+
+  matchedProduct: product
+});
+
 
       if (!product) {
 
