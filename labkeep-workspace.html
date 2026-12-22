@@ -6264,5 +6264,183 @@ window.addEventListener("focus", function() {
 </div>
 <!-- END LABKEEP NOTIFICATION SETUP MODAL -->
 
+  <script>
+document.addEventListener("DOMContentLoaded", async function () {
+
+  // =========================================
+  // GROWTH: LOAD DAILY TEST ACTIVITY
+  // =========================================
+
+  const tableBody = document.getElementById(
+    "growthActivityTableBody"
+  );
+
+  if (!tableBody) return;
+
+  const statusElement = document.getElementById(
+    "growthActivityStatus"
+  );
+
+  const totalElement = document.getElementById(
+    "growthActivityTotal"
+  );
+
+  const countElement = document.getElementById(
+    "growthActivityRecordCount"
+  );
+
+  function escapeGrowthHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[char]);
+  }
+
+  function formatGrowthDate(value) {
+    if (!value) return "—";
+
+    const parts = value.split("-");
+
+    if (parts.length !== 3) return value;
+
+    const date = new Date(
+      Number(parts[0]),
+      Number(parts[1]) - 1,
+      Number(parts[2])
+    );
+
+    return date.toLocaleDateString("en-GB", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric"
+    });
+  }
+
+  try {
+
+    const token = sessionStorage.getItem(
+      "labkeepSessionToken"
+    );
+
+    if (!token) {
+      throw new Error("Please log in to view Growth activity.");
+    }
+
+    const response = await fetch(
+      "https://labkeep-api.labskeep.workers.dev/api/growth/test-activity",
+      {
+        method: "GET",
+        headers: {
+          "Authorization": "Bearer " + token
+        }
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(
+        data.message || "Unable to retrieve test activity."
+      );
+    }
+
+    const records = Array.isArray(data.records)
+      ? data.records
+      : [];
+
+    let totalCompletedTests = 0;
+
+    if (records.length === 0) {
+
+      tableBody.innerHTML = `
+        <tr>
+          <td colspan="4" class="growth-activity-empty">
+            No completed test records have been added yet.
+          </td>
+        </tr>
+      `;
+
+    } else {
+
+      tableBody.innerHTML = records.map(record => {
+
+        const quantity =
+          Number(record.quantity || 0) +
+          Number(record.adjustment_quantity || 0);
+
+        totalCompletedTests += quantity;
+
+        const sourceLabel =
+          record.source_type === "operations"
+            ? "Operations"
+            : "Manual Entry";
+
+        return `
+          <tr>
+            <td>
+              ${escapeGrowthHTML(
+                formatGrowthDate(record.activity_date)
+              )}
+            </td>
+
+            <td>
+              ${escapeGrowthHTML(record.test_name)}
+            </td>
+
+            <td>
+              ${quantity.toLocaleString("en-NG")}
+            </td>
+
+            <td>
+              ${escapeGrowthHTML(sourceLabel)}
+            </td>
+          </tr>
+        `;
+
+      }).join("");
+
+    }
+
+    totalElement.textContent =
+      totalCompletedTests.toLocaleString("en-NG");
+
+    countElement.textContent =
+      records.length.toLocaleString("en-NG");
+
+    statusElement.textContent =
+      records.length === 1
+        ? "1 test activity record retrieved."
+        : records.length + " test activity records retrieved.";
+
+  } catch (error) {
+
+    console.error(
+      "Growth activity loading error:",
+      error
+    );
+
+    tableBody.innerHTML = `
+      <tr>
+        <td colspan="4" class="growth-activity-empty">
+          Test activity could not be loaded.
+          Please refresh and try again.
+        </td>
+      </tr>
+    `;
+
+    statusElement.textContent =
+      "Unable to retrieve test activity.";
+
+    totalElement.textContent = "—";
+    countElement.textContent = "—";
+
+  }
+
+});
+</script>
+
 </body>
 </html>
