@@ -6796,6 +6796,36 @@ document.addEventListener("DOMContentLoaded", async function () {
 
   }
 
+  // =========================================
+  // GROWTH: OPEN AND CLOSE MANUAL ENTRY FORM
+  // =========================================
+
+  addTestButton.addEventListener("click", function () {
+
+    manualEntryForm.hidden = false;
+
+    manualTestDate.value = getLocalDateString(
+      new Date()
+    );
+
+    manualEntryMessage.textContent = "";
+
+    manualTestName.focus();
+
+  });
+
+  cancelManualEntry.addEventListener("click", function () {
+
+    manualEntryForm.hidden = true;
+
+    manualTestName.value = "";
+    manualTestDate.value = "";
+    manualTestQuantity.value = "";
+
+    manualEntryMessage.textContent = "";
+
+  });
+
   // Show the appropriate date input.
   function updateDateFilterDisplay() {
 
