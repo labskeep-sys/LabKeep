@@ -6587,6 +6587,42 @@ document.addEventListener("DOMContentLoaded", async function () {
 
   let allGrowthRecords = [];
 
+  // =========================================
+  // GROWTH: MANUAL ENTRY FORM ELEMENTS
+  // =========================================
+
+  const addTestButton = document.getElementById(
+    "growthAddTestButton"
+  );
+
+  const manualEntryForm = document.getElementById(
+    "growthManualEntryForm"
+  );
+
+  const manualTestName = document.getElementById(
+    "growthManualTestName"
+  );
+
+  const manualTestDate = document.getElementById(
+    "growthManualTestDate"
+  );
+
+  const manualTestQuantity = document.getElementById(
+    "growthManualTestQuantity"
+  );
+
+  const cancelManualEntry = document.getElementById(
+    "growthCancelManualEntry"
+  );
+
+  const saveManualEntry = document.getElementById(
+    "growthSaveManualEntry"
+  );
+
+  const manualEntryMessage = document.getElementById(
+    "growthManualEntryMessage"
+  );
+
   function escapeGrowthHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, char => ({
       "&": "&amp;",
