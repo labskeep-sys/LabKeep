@@ -8318,23 +8318,30 @@ document.addEventListener("DOMContentLoaded", function () {
 
   addButton.addEventListener("click", function () {
 
-    catalogueForm.hidden = false;
+  catalogueForm.hidden = false;
 
-    formTitle.textContent =
-      "Add New Investigation";
+  formTitle.textContent =
+    "Add New Investigation";
 
-    saveButton.textContent =
-      "Save Investigation";
+  saveButton.textContent =
+    "Save Investigation";
 
-    testNameInput.value = "";
-    testPriceInput.value = "";
+  testNameInput.value = "";
+  testPriceInput.value = "";
 
-    statusMessage.textContent = "";
+  statusMessage.textContent = "";
 
-    testNameInput.focus();
-
+  catalogueForm.scrollIntoView({
+    behavior: "smooth",
+    block: "center"
   });
 
+  setTimeout(function () {
+    testNameInput.focus();
+  }, 400);
+
+});
+  
   // =========================================
   // CLOSE FORM
   // =========================================
