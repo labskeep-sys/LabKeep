@@ -3985,6 +3985,82 @@
 
 </div>
 
+    <!-- MANUAL TEST ENTRY FORM -->
+<div
+  id="growthManualEntryForm"
+  class="growth-manual-entry-form"
+  hidden
+>
+
+  <div class="growth-form-heading">
+    <div>
+      <h4>Add Completed Test Record</h4>
+      <p>Manually record completed tests for your laboratory.</p>
+    </div>
+  </div>
+
+  <div class="growth-form-grid">
+
+    <div class="growth-form-field">
+      <label for="growthManualTestName">Test Name</label>
+      <input
+        type="text"
+        id="growthManualTestName"
+        placeholder="e.g. Full Blood Count"
+        maxlength="200"
+        required
+      >
+    </div>
+
+    <div class="growth-form-field">
+      <label for="growthManualTestDate">Activity Date</label>
+      <input
+        type="date"
+        id="growthManualTestDate"
+        required
+      >
+    </div>
+
+    <div class="growth-form-field">
+      <label for="growthManualTestQuantity">
+        Number of Tests
+      </label>
+      <input
+        type="number"
+        id="growthManualTestQuantity"
+        min="1"
+        step="1"
+        placeholder="Enter number of tests"
+        required
+      >
+    </div>
+
+  </div>
+
+  <div class="growth-form-actions">
+    <button
+      type="button"
+      id="growthCancelManualEntry"
+    >
+      Cancel
+    </button>
+
+    <button
+      type="button"
+      id="growthSaveManualEntry"
+    >
+      Save Test Record
+    </button>
+  </div>
+
+  <p
+    id="growthManualEntryMessage"
+    class="growth-form-message"
+  ></p>
+
+</div>
+<!-- END MANUAL TEST ENTRY FORM -->
+
     <div class="growth-activity-summary">
       <div>
         <span>Total Completed Tests</span>
