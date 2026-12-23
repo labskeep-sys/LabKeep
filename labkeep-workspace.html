@@ -7018,6 +7018,62 @@ let activeCorrectionRecordId = null;
 
   });
 
+
+  // =========================================
+// GROWTH: OPEN TEST ACTIVITY CORRECTION
+// =========================================
+
+tableBody.addEventListener("click", function (event) {
+
+  const editButton = event.target.closest(
+    ".growth-edit-record-button"
+  );
+
+  if (!editButton) return;
+
+  const recordId = editButton.dataset.recordId;
+
+  const record = allGrowthRecords.find(
+    item => String(item.id) === String(recordId)
+  );
+
+  if (!record) {
+    statusElement.textContent =
+      "Test record could not be found.";
+    return;
+  }
+
+  activeCorrectionRecordId = record.id;
+
+  const currentQuantity =
+    Number(record.quantity || 0) +
+    Number(record.adjustment_quantity || 0);
+
+  correctionTestName.value = record.test_name;
+  correctionTestDate.value = record.activity_date;
+
+  correctionOriginalQuantity.value =
+    record.quantity;
+
+  correctedQuantity.value = currentQuantity;
+
+  correctionReason.value = "";
+
+  correctionMessage.textContent = "";
+
+  correctionHistoryList.textContent =
+    "Adjustment history will load here.";
+
+  correctionForm.hidden = false;
+
+  correctionForm.scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+
+});
+  
+
   // =========================================
   // GROWTH: SAVE MANUAL TEST ACTIVITY
   // =========================================
