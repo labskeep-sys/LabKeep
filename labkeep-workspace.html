@@ -7062,10 +7062,92 @@ tableBody.addEventListener("click", function (event) {
   correctionMessage.textContent = "";
 
   correctionHistoryList.textContent =
-    "Adjustment history will load here.";
+  "Loading adjustment history...";
 
-  correctionForm.hidden = false;
+correctionForm.hidden = false;
 
+// Retrieve previous corrections for this record.
+const token = sessionStorage.getItem(
+  "labkeepSessionToken"
+);
+
+try {
+
+  const response = await fetch(
+    "https://labkeep-api.labskeep.workers.dev/api/growth/test-activity-adjustments?activityId=" +
+      encodeURIComponent(record.id),
+    {
+      method: "GET",
+      headers: {
+        "Authorization": "Bearer " + token
+      }
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok || !data.success) {
+    throw new Error(
+      data.message || "Unable to retrieve adjustment history."
+    );
+  }
+
+  if (!data.records || data.records.length === 0) {
+
+    correctionHistoryList.textContent =
+      "No previous corrections have been made to this record.";
+
+  } else {
+
+    correctionHistoryList.innerHTML =
+      data.records.map(item => {
+
+        const correctionDate = new Date(
+          item.created_at.replace(" ", "T") + "Z"
+        );
+
+        return `
+          <div class="growth-history-item">
+
+            <p>
+              <strong>Previous quantity:</strong>
+              ${Number(item.previous_quantity).toLocaleString("en-NG")}
+            </p>
+
+            <p>
+              <strong>Corrected quantity:</strong>
+              ${Number(item.corrected_quantity).toLocaleString("en-NG")}
+            </p>
+
+            <p>
+              <strong>Reason:</strong>
+              ${escapeGrowthHTML(item.adjustment_reason)}
+            </p>
+
+            <p>
+              <strong>Date:</strong>
+              ${correctionDate.toLocaleString("en-GB")}
+            </p>
+
+          </div>
+        `;
+
+      }).join("");
+
+  }
+
+} catch (error) {
+
+  console.error(
+    "Growth adjustment history error:",
+    error
+  );
+
+  correctionHistoryList.textContent =
+    error.message || "Unable to retrieve adjustment history.";
+
+}
+  
   correctionForm.scrollIntoView({
     behavior: "smooth",
     block: "start"
