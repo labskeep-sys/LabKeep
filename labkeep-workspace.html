@@ -7157,6 +7157,135 @@ try {
   
 
   // =========================================
+  // GROWTH: CANCEL TEST ACTIVITY CORRECTION
+  // =========================================
+
+  cancelCorrection.addEventListener("click", function () {
+
+    correctionForm.hidden = true;
+
+    activeCorrectionRecordId = null;
+
+    correctionMessage.textContent = "";
+    correctionReason.value = "";
+
+  });
+
+
+  // =========================================
+  // GROWTH: SAVE TEST ACTIVITY CORRECTION
+  // =========================================
+
+  saveCorrection.addEventListener("click", async function () {
+
+    const quantity = Number(correctedQuantity.value);
+    const reason = correctionReason.value.trim();
+
+    if (!activeCorrectionRecordId) {
+      correctionMessage.textContent =
+        "Please select a test record to correct.";
+      return;
+    }
+
+    if (
+      correctedQuantity.value.trim() === "" ||
+      !Number.isSafeInteger(quantity) ||
+      quantity < 0
+    ) {
+      correctionMessage.textContent =
+        "Enter a valid whole number of tests.";
+      return;
+    }
+
+    if (!reason) {
+      correctionMessage.textContent =
+        "Please provide a reason for this correction.";
+      return;
+    }
+
+    const token = sessionStorage.getItem(
+      "labkeepSessionToken"
+    );
+
+    if (!token) {
+      correctionMessage.textContent =
+        "Your session has expired. Please log in again.";
+      return;
+    }
+
+    try {
+
+      saveCorrection.disabled = true;
+      saveCorrection.textContent = "Saving...";
+      correctionMessage.textContent =
+        "Saving your correction...";
+
+      const response = await fetch(
+        "https://labkeep-api.labskeep.workers.dev/api/growth/correct-test-activity",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token
+          },
+          body: JSON.stringify({
+            activityId: activeCorrectionRecordId,
+            correctedQuantity: quantity,
+            adjustmentReason: reason
+          })
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(
+          data.message || "Unable to save correction."
+        );
+      }
+
+      // Update the selected record in the local Growth records.
+      allGrowthRecords = allGrowthRecords.map(record =>
+        String(record.id) === String(activeCorrectionRecordId)
+          ? data.record
+          : record
+      );
+
+      // Refresh the table and totals.
+      renderGrowthRecords();
+
+      // Close and clear the correction form.
+      correctionForm.hidden = true;
+
+      activeCorrectionRecordId = null;
+
+      correctionReason.value = "";
+      correctionMessage.textContent = "";
+
+      statusElement.textContent =
+        "Test activity corrected successfully.";
+
+    } catch (error) {
+
+      console.error(
+        "Growth correction error:",
+        error
+      );
+
+      correctionMessage.textContent =
+        error.message || "Unable to save correction.";
+
+    } finally {
+
+      saveCorrection.disabled = false;
+      saveCorrection.textContent = "Save Correction";
+
+    }
+
+  });
+  
+
+  // =========================================
   // GROWTH: SAVE MANUAL TEST ACTIVITY
   // =========================================
 
