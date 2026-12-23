@@ -3538,6 +3538,23 @@
   }
 
 }
+
+    #growthAddTestButton {
+  background: #1237d8;
+  color: #ffffff;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+#growthAddTestButton:hover {
+  background: #0b1f5c;
+}
    
 </style>
 </head>
@@ -7942,7 +7959,7 @@ try {
 });
 </script>
 
-  <script>
+ <script>
 document.addEventListener("DOMContentLoaded", function () {
 
   const pricingTabs = document.querySelectorAll(
@@ -7953,18 +7970,32 @@ document.addEventListener("DOMContentLoaded", function () {
     "growthPricingContent"
   );
 
-  if (!pricingTabs.length || !pricingContent) return;
+  const cataloguePanel = document.getElementById(
+    "growthCataloguePanel"
+  );
+
+  if (
+    !pricingTabs.length ||
+    !pricingContent ||
+    !cataloguePanel
+  ) return;
 
   const pricingMessages = {
-    catalogue:
-      "Your laboratory's investigations and selling prices will appear here.",
-
     history:
       "Your laboratory's historical test prices and pricing trends will appear here.",
 
     market:
       "Anonymous city-level and national diagnostic market benchmarks will appear here."
   };
+
+  let otherPricingPanel = document.createElement("div");
+
+  otherPricingPanel.className =
+    "growth-pricing-placeholder";
+
+  otherPricingPanel.hidden = true;
+
+  pricingContent.appendChild(otherPricingPanel);
 
   pricingTabs.forEach(function (tab) {
 
@@ -7978,11 +8009,21 @@ document.addEventListener("DOMContentLoaded", function () {
 
       tab.classList.add("active");
 
-      pricingContent.innerHTML = `
-        <div class="growth-pricing-placeholder">
-          ${pricingMessages[selectedTab]}
-        </div>
-      `;
+      if (selectedTab === "catalogue") {
+
+        cataloguePanel.hidden = false;
+        otherPricingPanel.hidden = true;
+
+      } else {
+
+        cataloguePanel.hidden = true;
+
+        otherPricingPanel.textContent =
+          pricingMessages[selectedTab];
+
+        otherPricingPanel.hidden = false;
+
+      }
 
     });
 
