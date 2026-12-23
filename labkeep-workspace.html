@@ -6756,27 +6756,37 @@ document.addEventListener("DOMContentLoaded", async function () {
             ? "Operations"
             : "Manual Entry";
 
-        return `
-          <tr>
-            <td>
-              ${escapeGrowthHTML(
-                formatGrowthDate(record.activity_date)
-              )}
-            </td>
+       return `
+  <tr>
+    <td>
+      ${escapeGrowthHTML(
+        formatGrowthDate(record.activity_date)
+      )}
+    </td>
 
-            <td>
-              ${escapeGrowthHTML(record.test_name)}
-            </td>
+    <td>
+      ${escapeGrowthHTML(record.test_name)}
+    </td>
 
-            <td>
-              ${quantity.toLocaleString("en-NG")}
-            </td>
+    <td>
+      ${quantity.toLocaleString("en-NG")}
+    </td>
 
-            <td>
-              ${escapeGrowthHTML(sourceLabel)}
-            </td>
-          </tr>
-        `;
+    <td>
+      ${escapeGrowthHTML(sourceLabel)}
+    </td>
+
+    <td>
+      <button
+        type="button"
+        class="growth-edit-record-button"
+        data-record-id="${escapeGrowthHTML(record.id)}"
+      >
+        Edit
+      </button>
+    </td>
+  </tr>
+`;
 
       }).join("");
 
