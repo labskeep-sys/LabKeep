@@ -7648,6 +7648,55 @@ try {
 
 });
 </script>
+
+  <script>
+document.addEventListener("DOMContentLoaded", function () {
+
+  const pricingTabs = document.querySelectorAll(
+    ".growth-pricing-tab"
+  );
+
+  const pricingContent = document.getElementById(
+    "growthPricingContent"
+  );
+
+  if (!pricingTabs.length || !pricingContent) return;
+
+  const pricingMessages = {
+    catalogue:
+      "Your laboratory's investigations and selling prices will appear here.",
+
+    history:
+      "Your laboratory's historical test prices and pricing trends will appear here.",
+
+    market:
+      "Anonymous city-level and national diagnostic market benchmarks will appear here."
+  };
+
+  pricingTabs.forEach(function (tab) {
+
+    tab.addEventListener("click", function () {
+
+      const selectedTab = tab.dataset.pricingTab;
+
+      pricingTabs.forEach(function (item) {
+        item.classList.remove("active");
+      });
+
+      tab.classList.add("active");
+
+      pricingContent.innerHTML = `
+        <div class="growth-pricing-placeholder">
+          ${pricingMessages[selectedTab]}
+        </div>
+      `;
+
+    });
+
+  });
+
+});
+</script>
   
 </body>
 </html>
