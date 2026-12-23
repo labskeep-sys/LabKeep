@@ -3296,6 +3296,76 @@
   font-size: 12px;
   font-weight: 600;
 }
+
+    /* =========================================
+   GROWTH: TEST CATALOGUE & PRICE INTELLIGENCE
+========================================= */
+
+.growth-pricing-card {
+  padding: 20px;
+  overflow: hidden;
+}
+
+.growth-pricing-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid #e5edfa;
+  margin-bottom: 20px;
+}
+
+.growth-pricing-tab {
+  padding: 11px 15px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: #64748b;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.growth-pricing-tab:hover {
+  color: #1237d8;
+}
+
+.growth-pricing-tab.active {
+  color: #1237d8;
+  border-bottom-color: #1237d8;
+}
+
+.growth-pricing-placeholder {
+  padding: 35px 15px;
+  text-align: center;
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.6;
+  background: #f8fbff;
+  border: 1px dashed #dbe4f0;
+  border-radius: 10px;
+}
+
+/* Mobile layout */
+
+@media (max-width: 600px) {
+
+  .growth-pricing-card {
+    padding: 14px;
+  }
+
+  .growth-pricing-tabs {
+    gap: 2px;
+  }
+
+  .growth-pricing-tab {
+    padding: 10px 9px;
+    font-size: 11px;
+  }
+
+}
    
 </style>
 </head>
