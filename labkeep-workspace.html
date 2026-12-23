@@ -3120,6 +3120,110 @@
     width: 100%;
   }
 }
+
+    /* =========================================
+   GROWTH: MANUAL TEST ENTRY
+========================================= */
+
+.growth-add-test-button {
+  padding: 11px 16px;
+  border: none;
+  border-radius: 9px;
+  background: #1237d8;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.growth-manual-entry-form {
+  margin-bottom: 22px;
+  padding: 20px;
+  border: 1px solid #e5edfa;
+  border-radius: 13px;
+  background: #f8fbff;
+}
+
+.growth-manual-entry-form[hidden] {
+  display: none;
+}
+
+.growth-form-heading h4 {
+  margin: 0 0 6px;
+  color: #0b1f5c;
+  font-size: 16px;
+}
+
+.growth-form-heading p {
+  margin: 0 0 18px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.growth-form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.growth-form-field label {
+  display: block;
+  margin-bottom: 7px;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.growth-form-field input {
+  width: 100%;
+  min-height: 42px;
+  padding: 10px;
+  border: 1px solid #dbe4f0;
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+  box-sizing: border-box;
+}
+
+.growth-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.growth-form-actions button {
+  padding: 10px 16px;
+  border: 1px solid #dbe4f0;
+  border-radius: 8px;
+  background: #fff;
+  color: #0b1f5c;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+#growthSaveManualEntry {
+  background: #1237d8;
+  border-color: #1237d8;
+  color: #fff;
+}
+
+.growth-form-message {
+  margin: 12px 0 0;
+  font-size: 12px;
+}
+
+@media (max-width: 700px) {
+  .growth-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .growth-activity-toolbar {
+    flex-wrap: wrap;
+  }
+}
     
 </style>
 </head>
@@ -4082,12 +4186,13 @@
             <th>Test Name</th>
             <th>Number of Tests</th>
             <th>Source</th>
+            <th>Actions</th>
           </tr>
         </thead>
 
         <tbody id="growthActivityTableBody">
           <tr>
-            <td colspan="4" class="growth-activity-empty">
+            <td colspan="5" class="growth-activity-empty">
               Your test activity will appear here.
             </td>
           </tr>
