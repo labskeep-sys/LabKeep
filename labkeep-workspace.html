@@ -8031,6 +8031,433 @@ document.addEventListener("DOMContentLoaded", function () {
 
 });
 </script>
+
+  <script>
+document.addEventListener("DOMContentLoaded", function () {
+
+  // =========================================
+  // GROWTH: TEST CATALOGUE MANAGEMENT
+  // =========================================
+
+  const addButton = document.getElementById(
+    "growthAddTestButton"
+  );
+
+  const catalogueForm = document.getElementById(
+    "growthCatalogueForm"
+  );
+
+  const formTitle = document.getElementById(
+    "growthCatalogueFormTitle"
+  );
+
+  const testNameInput = document.getElementById(
+    "growthTestName"
+  );
+
+  const testPriceInput = document.getElementById(
+    "growthTestPrice"
+  );
+
+  const saveButton = document.getElementById(
+    "growthSaveTestButton"
+  );
+
+  const cancelButton = document.getElementById(
+    "growthCancelTestButton"
+  );
+
+  const tableBody = document.getElementById(
+    "growthCatalogueTableBody"
+  );
+
+  const totalDisplay = document.getElementById(
+    "growthCatalogueTotal"
+  );
+
+  const activeDisplay = document.getElementById(
+    "growthCatalogueActive"
+  );
+
+  if (
+    !addButton ||
+    !catalogueForm ||
+    !tableBody
+  ) return;
+
+  const API_BASE =
+    "https://labkeep-api.labskeep.workers.dev";
+
+  // =========================================
+  // AUTHENTICATED API REQUEST
+  // =========================================
+
+  async function growthCatalogueRequest(
+    endpoint,
+    options = {}
+  ) {
+
+    const token = sessionStorage.getItem(
+      "labkeepSessionToken"
+    );
+
+    if (!token) {
+      throw new Error(
+        "Your session has expired. Please log in again."
+      );
+    }
+
+    const response = await fetch(
+      API_BASE + endpoint,
+      {
+        ...options,
+
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + token,
+          ...(options.headers || {})
+        }
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(
+        data.message || "Something went wrong."
+      );
+    }
+
+    return data;
+  }
+
+  // =========================================
+  // CATALOGUE STATUS MESSAGE
+  // =========================================
+
+  const statusMessage = document.createElement("div");
+
+  statusMessage.id = "growthCatalogueStatus";
+
+  statusMessage.style.cssText = `
+    margin-bottom: 15px;
+    font-size: 12px;
+    font-weight: 600;
+  `;
+
+  catalogueForm.after(statusMessage);
+
+  function showCatalogueMessage(
+    message,
+    isError = false
+  ) {
+
+    statusMessage.textContent = message;
+
+    statusMessage.style.color = isError
+      ? "#dc2626"
+      : "#15803d";
+
+  }
+
+  // =========================================
+  // FORMAT SELLING PRICE
+  // =========================================
+
+  function formatCataloguePrice(price) {
+
+    return "₦" + Number(price).toLocaleString(
+      "en-NG"
+    );
+
+  }
+
+  // =========================================
+  // ESCAPE HTML
+  // =========================================
+
+  function escapeCatalogueHTML(value) {
+
+    return String(value).replace(
+      /[&<>"']/g,
+      function (character) {
+
+        const entities = {
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#039;"
+        };
+
+        return entities[character];
+
+      }
+    );
+
+  }
+
+  // =========================================
+  // RENDER CATALOGUE
+  // =========================================
+
+  function renderCatalogue(records) {
+
+    totalDisplay.textContent = records.length;
+
+    activeDisplay.textContent =
+      records.filter(function (record) {
+        return Number(record.is_active) === 1;
+      }).length;
+
+    if (!records.length) {
+
+      tableBody.innerHTML = `
+        <tr>
+          <td colspan="4">
+            No investigations have been registered yet.
+          </td>
+        </tr>
+      `;
+
+      return;
+    }
+
+    tableBody.innerHTML = records.map(
+      function (record) {
+
+        const testName = escapeCatalogueHTML(
+          record.test_name
+        );
+
+        const status = Number(record.is_active) === 1
+          ? "Active"
+          : "Inactive";
+
+        return `
+          <tr>
+
+            <td>
+              <strong>${testName}</strong>
+            </td>
+
+            <td>
+              ${formatCataloguePrice(
+                record.selling_price
+              )}
+            </td>
+
+            <td>
+              ${status}
+            </td>
+
+            <td>
+              <span style="color:#64748b;">
+                —
+              </span>
+            </td>
+
+          </tr>
+        `;
+
+      }
+    ).join("");
+
+  }
+
+  // =========================================
+  // LOAD TEST CATALOGUE
+  // =========================================
+
+  async function loadGrowthCatalogue() {
+
+    tableBody.innerHTML = `
+      <tr>
+        <td colspan="4">
+          Loading investigations...
+        </td>
+      </tr>
+    `;
+
+    try {
+
+      const data = await growthCatalogueRequest(
+        "/api/growth/test-catalogue"
+      );
+
+      renderCatalogue(data.records || []);
+
+    } catch (error) {
+
+      console.error(
+        "Growth catalogue loading failed:",
+        error
+      );
+
+      tableBody.innerHTML = `
+        <tr>
+          <td colspan="4">
+            Unable to load investigations.
+            Please refresh and try again.
+          </td>
+        </tr>
+      `;
+
+      showCatalogueMessage(
+        error.message,
+        true
+      );
+
+    }
+
+  }
+
+  // =========================================
+  // OPEN ADD INVESTIGATION FORM
+  // =========================================
+
+  addButton.addEventListener("click", function () {
+
+    catalogueForm.hidden = false;
+
+    formTitle.textContent =
+      "Add New Investigation";
+
+    saveButton.textContent =
+      "Save Investigation";
+
+    testNameInput.value = "";
+    testPriceInput.value = "";
+
+    statusMessage.textContent = "";
+
+    testNameInput.focus();
+
+  });
+
+  // =========================================
+  // CLOSE FORM
+  // =========================================
+
+  function closeCatalogueForm() {
+
+    catalogueForm.hidden = true;
+
+    testNameInput.value = "";
+    testPriceInput.value = "";
+
+    statusMessage.textContent = "";
+
+  }
+
+  cancelButton.addEventListener(
+    "click",
+    closeCatalogueForm
+  );
+
+  // =========================================
+  // SAVE NEW INVESTIGATION
+  // =========================================
+
+  saveButton.addEventListener(
+    "click",
+    async function () {
+
+      const testName = testNameInput.value.trim();
+
+      const rawPrice = testPriceInput.value.trim();
+
+      const sellingPrice = Number(rawPrice);
+
+      if (!testName) {
+
+        showCatalogueMessage(
+          "Please enter the investigation name.",
+          true
+        );
+
+        testNameInput.focus();
+
+        return;
+      }
+
+      if (
+        rawPrice === "" ||
+        !Number.isSafeInteger(sellingPrice) ||
+        sellingPrice < 0
+      ) {
+
+        showCatalogueMessage(
+          "Please enter a valid selling price.",
+          true
+        );
+
+        testPriceInput.focus();
+
+        return;
+      }
+
+      saveButton.disabled = true;
+
+      saveButton.textContent = "Saving...";
+
+      statusMessage.textContent = "";
+
+      try {
+
+        const data = await growthCatalogueRequest(
+          "/api/growth/test-catalogue",
+          {
+            method: "POST",
+
+            body: JSON.stringify({
+              testName: testName,
+              sellingPrice: sellingPrice
+            })
+          }
+        );
+
+        await loadGrowthCatalogue();
+
+        closeCatalogueForm();
+
+        showCatalogueMessage(
+          data.message ||
+          "Investigation added successfully."
+        );
+
+      } catch (error) {
+
+        console.error(
+          "Growth catalogue save failed:",
+          error
+        );
+
+        showCatalogueMessage(
+          error.message,
+          true
+        );
+
+      } finally {
+
+        saveButton.disabled = false;
+
+        saveButton.textContent =
+          "Save Investigation";
+
+      }
+
+    }
+  );
+
+  // =========================================
+  // INITIAL CATALOGUE LOAD
+  // =========================================
+
+  loadGrowthCatalogue();
+
+});
+</script>
   
 </body>
 </html>
