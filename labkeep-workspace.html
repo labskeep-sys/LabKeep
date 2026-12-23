@@ -3224,6 +3224,45 @@
     flex-wrap: wrap;
   }
 }
+
+    /* =========================================
+   GROWTH: QUANTITY CORRECTION
+========================================= */
+
+.growth-correction-history {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #e5edfa;
+}
+
+.growth-correction-history h4 {
+  margin: 0 0 6px;
+  color: #0b1f5c;
+  font-size: 14px;
+}
+
+.growth-correction-history > p {
+  margin: 0 0 14px;
+  color: #64748b;
+  font-size: 12px;
+}
+
+#growthCorrectionHistoryList {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.growth-edit-record-button {
+  padding: 7px 12px;
+  border: 1px solid #dbe4f0;
+  border-radius: 7px;
+  background: #fff;
+  color: #1237d8;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
     
 </style>
 </head>
@@ -4164,6 +4203,123 @@
 
 </div>
 <!-- END MANUAL TEST ENTRY FORM -->
+
+    <!-- GROWTH: QUANTITY CORRECTION FORM -->
+<div
+  id="growthCorrectionForm"
+  class="growth-manual-entry-form"
+  hidden
+>
+
+  <div class="growth-form-heading">
+    <div>
+      <h4>Correct Test Activity</h4>
+      <p>
+        Correct the recorded number of tests without changing
+        the original Operations record.
+      </p>
+    </div>
+  </div>
+
+  <div class="growth-form-grid">
+
+    <div class="growth-form-field">
+      <label>Test Name</label>
+      <input
+        type="text"
+        id="growthCorrectionTestName"
+        readonly
+      >
+    </div>
+
+    <div class="growth-form-field">
+      <label>Activity Date</label>
+      <input
+        type="date"
+        id="growthCorrectionTestDate"
+        readonly
+      >
+    </div>
+
+    <div class="growth-form-field">
+      <label>Original Number of Tests</label>
+      <input
+        type="number"
+        id="growthCorrectionOriginalQuantity"
+        readonly
+      >
+    </div>
+
+    <div class="growth-form-field">
+      <label for="growthCorrectedQuantity">
+        Corrected Number of Tests
+      </label>
+
+      <input
+        type="number"
+        id="growthCorrectedQuantity"
+        min="0"
+        step="1"
+        required
+      >
+    </div>
+
+    <div class="growth-form-field">
+      <label for="growthCorrectionReason">
+        Reason for Correction
+      </label>
+
+      <input
+        type="text"
+        id="growthCorrectionReason"
+        maxlength="500"
+        placeholder="Explain why this correction is needed"
+        required
+      >
+    </div>
+
+  </div>
+
+  <div class="growth-form-actions">
+
+    <button
+      type="button"
+      id="growthCancelCorrection"
+    >
+      Cancel
+    </button>
+
+    <button
+      type="button"
+      id="growthSaveCorrection"
+    >
+      Save Correction
+    </button>
+
+  </div>
+
+  <p
+    id="growthCorrectionMessage"
+    class="growth-form-message"
+  ></p>
+
+  <!-- ADJUSTMENT HISTORY -->
+  <div class="growth-correction-history">
+
+    <h4>Adjustment History</h4>
+
+    <p>
+      Previous corrections made to this test record.
+    </p>
+
+    <div id="growthCorrectionHistoryList">
+      No correction history available.
+    </div>
+
+  </div>
+
+</div>
+<!-- END GROWTH: QUANTITY CORRECTION FORM -->
 
     <div class="growth-activity-summary">
       <div>
