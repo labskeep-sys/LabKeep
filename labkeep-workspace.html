@@ -6790,6 +6790,21 @@ document.addEventListener("DOMContentLoaded", async function () {
     "growthManualEntryMessage"
   );
 
+  // Growth correction form elements
+const correctionForm = document.getElementById("growthCorrectionForm");
+const correctionTestName = document.getElementById("growthCorrectionTestName");
+const correctionTestDate = document.getElementById("growthCorrectionTestDate");
+const correctionOriginalQuantity = document.getElementById("growthCorrectionOriginalQuantity");
+const correctedQuantity = document.getElementById("growthCorrectedQuantity");
+const correctionReason = document.getElementById("growthCorrectionReason");
+const cancelCorrection = document.getElementById("growthCancelCorrection");
+const saveCorrection = document.getElementById("growthSaveCorrection");
+const correctionMessage = document.getElementById("growthCorrectionMessage");
+const correctionHistoryList = document.getElementById("growthCorrectionHistoryList");
+
+let activeCorrectionRecordId = null;
+
+  
   function escapeGrowthHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, char => ({
       "&": "&amp;",
