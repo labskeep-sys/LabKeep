@@ -6826,6 +6826,117 @@ document.addEventListener("DOMContentLoaded", async function () {
 
   });
 
+  // =========================================
+  // GROWTH: SAVE MANUAL TEST ACTIVITY
+  // =========================================
+
+  saveManualEntry.addEventListener("click", async function () {
+
+    const testName = manualTestName.value.trim();
+    const activityDate = manualTestDate.value;
+    const quantity = Number(manualTestQuantity.value);
+
+    // Validate the form.
+    if (!testName) {
+      manualEntryMessage.textContent =
+        "Please enter the test name.";
+      return;
+    }
+
+    if (!activityDate) {
+      manualEntryMessage.textContent =
+        "Please select the activity date.";
+      return;
+    }
+
+    if (
+      !Number.isSafeInteger(quantity) ||
+      quantity < 1
+    ) {
+      manualEntryMessage.textContent =
+        "Enter a valid whole number of tests.";
+      return;
+    }
+
+    const token = sessionStorage.getItem(
+      "labkeepSessionToken"
+    );
+
+    if (!token) {
+      manualEntryMessage.textContent =
+        "Your session has expired. Please log in again.";
+      return;
+    }
+
+    try {
+
+      saveManualEntry.disabled = true;
+      saveManualEntry.textContent = "Saving...";
+      manualEntryMessage.textContent =
+        "Saving your test record...";
+
+      const response = await fetch(
+        "https://labkeep-api.labskeep.workers.dev/api/growth/manual-test-activity",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token
+          },
+          body: JSON.stringify({
+            testName: testName,
+            activityDate: activityDate,
+            quantity: quantity
+          })
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(
+          data.message || "Unable to save test record."
+        );
+      }
+
+      // Add the saved database record to the displayed records.
+      allGrowthRecords.unshift(data.record);
+
+      // Refresh the table and summary.
+      renderGrowthRecords();
+
+      // Close and clear the form.
+      manualEntryForm.hidden = true;
+
+      manualTestName.value = "";
+      manualTestDate.value = "";
+      manualTestQuantity.value = "";
+
+      manualEntryMessage.textContent = "";
+
+      statusElement.textContent =
+        "Manual test record saved successfully.";
+
+    } catch (error) {
+
+      console.error(
+        "Growth manual entry error:",
+        error
+      );
+
+      manualEntryMessage.textContent =
+        error.message ||
+        "Unable to save your test record.";
+
+    } finally {
+
+      saveManualEntry.disabled = false;
+      saveManualEntry.textContent = "Save Test Record";
+
+    }
+
+  });
+
   // Show the appropriate date input.
   function updateDateFilterDisplay() {
 
