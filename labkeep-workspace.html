@@ -8477,6 +8477,11 @@ tableBody.addEventListener("click", function (event) {
   testPriceInput.value =
     selectedTest.selling_price;
 
+  testStatusGroup.hidden = false;
+
+testStatusInput.value =
+  String(selectedTest.is_active);
+
   saveButton.textContent =
     "Save Changes";
 
