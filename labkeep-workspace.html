@@ -8741,6 +8741,32 @@ const status = isActive
   }
 
   // =========================================
+// POPULATE INVESTIGATION MAPPING DROPDOWN
+// =========================================
+
+function populateMappingDropdown() {
+
+  if (!mappingTestSelect) return;
+
+  const activeTests = growthCatalogueRecords.filter(
+    function (record) {
+      return Number(record.is_active) === 1;
+    }
+  );
+
+  mappingTestSelect.innerHTML = `
+    <option value="">Select an investigation</option>
+    ${activeTests.map(function (record) {
+      return `
+        <option value="${escapeCatalogueHTML(record.id)}">
+          ${escapeCatalogueHTML(record.test_name)}
+        </option>
+      `;
+    }).join("")}
+  `;
+}
+
+  // =========================================
   // LOAD TEST CATALOGUE
   // =========================================
 
