@@ -8881,12 +8881,17 @@ testStatusInput.value =
 
         await loadGrowthCatalogue();
 
-        closeCatalogueForm();
+// Notify Price History that catalogue data has changed.
+window.dispatchEvent(
+  new Event("labkeep:price-history-updated")
+);
 
-        showCatalogueMessage(
-          data.message ||
-          "Investigation added successfully."
-        );
+closeCatalogueForm();
+
+showCatalogueMessage(
+  data.message ||
+  "Investigation saved successfully."
+);
 
       } catch (error) {
 
