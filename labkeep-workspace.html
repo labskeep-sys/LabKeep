@@ -8513,14 +8513,23 @@ testStatusInput.value =
 
   function closeCatalogueForm() {
 
-    catalogueForm.hidden = true;
+  catalogueForm.hidden = true;
 
-    testNameInput.value = "";
-    testPriceInput.value = "";
+  editingTestId = null;
 
-    statusMessage.textContent = "";
+  testNameInput.value = "";
+  testPriceInput.value = "";
 
-  }
+  testStatusGroup.hidden = true;
+  testStatusInput.value = "1";
+
+  formTitle.textContent = "Add New Investigation";
+
+  saveButton.textContent = "Save Investigation";
+
+  statusMessage.textContent = "";
+
+}
 
   cancelButton.addEventListener(
     "click",
