@@ -8412,6 +8412,63 @@ let editingTestId = null;
   }, 400);
 
 });
+
+  // =========================================
+// OPEN EDIT INVESTIGATION FORM
+// =========================================
+
+tableBody.addEventListener("click", function (event) {
+
+  const editButton = event.target.closest(
+    ".growth-catalogue-edit-button"
+  );
+
+  if (!editButton) return;
+
+  const testId = editButton.dataset.testId;
+
+  const selectedTest = growthCatalogueRecords.find(
+    function (record) {
+      return record.id === testId;
+    }
+  );
+
+  if (!selectedTest) {
+    showCatalogueMessage(
+      "Unable to find this investigation.",
+      true
+    );
+    return;
+  }
+
+  editingTestId = selectedTest.id;
+
+  formTitle.textContent =
+    "Edit Investigation";
+
+  testNameInput.value =
+    selectedTest.test_name;
+
+  testPriceInput.value =
+    selectedTest.selling_price;
+
+  saveButton.textContent =
+    "Save Changes";
+
+  statusMessage.textContent = "";
+
+  catalogueForm.hidden = false;
+
+  catalogueForm.scrollIntoView({
+    behavior: "smooth",
+    block: "center"
+  });
+
+  setTimeout(function () {
+    testNameInput.focus();
+  }, 400);
+
+});
   
   // =========================================
   // CLOSE FORM
