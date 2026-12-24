@@ -8625,12 +8625,13 @@ testStatusInput.value =
 
       } finally {
 
-        saveButton.disabled = false;
+  saveButton.disabled = false;
 
-        saveButton.textContent =
-          "Save Investigation";
+  saveButton.textContent = editingTestId
+    ? "Save Changes"
+    : "Save Investigation";
 
-      }
+}
 
     }
   );
