@@ -8578,16 +8578,20 @@ testStatusInput.value =
       try {
 
         const data = await growthCatalogueRequest(
-          "/api/growth/test-catalogue",
-          {
-            method: "POST",
+  "/api/growth/test-catalogue",
+  {
+    method: editingTestId ? "PUT" : "POST",
 
-            body: JSON.stringify({
-              testName: testName,
-              sellingPrice: sellingPrice
-            })
-          }
-        );
+    body: JSON.stringify({
+      testId: editingTestId,
+      testName: testName,
+      sellingPrice: sellingPrice,
+      isActive: editingTestId
+        ? Number(testStatusInput.value)
+        : 1
+    })
+  }
+);
 
         await loadGrowthCatalogue();
 
