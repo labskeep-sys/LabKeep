@@ -4836,11 +4836,19 @@
         </label>
 
         <input
-          type="text"
-          id="growthTestName"
-          placeholder="e.g. Full Blood Count"
-          maxlength="150"
-        >
+  type="text"
+  id="growthTestName"
+  placeholder="Start typing an investigation name..."
+  maxlength="150"
+  autocomplete="off"
+>
+
+<div
+  id="growthTestSuggestions"
+  class="growth-test-suggestions"
+  hidden
+></div>
+        
       </div>
 
       <div class="form-group">
