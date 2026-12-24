@@ -8676,10 +8676,23 @@ const status = isActive
     try {
 
       const data = await growthCatalogueRequest(
-        "/api/growth/test-catalogue"
-      );
+  "/api/growth/test-catalogue"
+);
 
-      renderCatalogue(data.records || []);
+renderCatalogue(data.records || []);
+
+// Load confirmed alternative investigation names.
+const aliasData = await growthCatalogueRequest(
+  "/api/growth/test-aliases"
+);
+
+growthAliasRecords = aliasData.records || [];
+
+console.log(
+  "Growth investigation aliases loaded:",
+  growthAliasRecords
+);
+      
 
     } catch (error) {
 
