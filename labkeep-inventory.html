@@ -3416,6 +3416,16 @@ function saveTestUsageRecords(records) {
         "LabKeep Test Usage records saved to the database:",
         data.recordCount
       );
+
+      // Notify the main LabKeep workspace that new
+// completed test activities have been saved.
+
+window.parent.postMessage(
+  {
+    type: "labkeep:test-usage-saved"
+  },
+  "*"
+);
     });
 
   testUsageSyncQueue.catch(function (error) {
