@@ -8409,6 +8409,19 @@ document.addEventListener("DOMContentLoaded", function () {
     "growthTestName"
   );
 
+  // =========================================
+// INVESTIGATION AUTOCOMPLETE
+// =========================================
+
+const testSuggestions = document.getElementById(
+  "growthTestSuggestions"
+);
+
+let growthAliasRecords = [];
+
+let selectedSuggestion = null;
+  
+
   const testPriceInput = document.getElementById(
     "growthTestPrice"
   );
