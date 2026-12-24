@@ -8816,6 +8816,88 @@ function populateMappingDropdown() {
   }
 
   // =========================================
+// LOAD SAVED INVESTIGATION MAPPINGS
+// =========================================
+
+async function loadGrowthMappings() {
+
+  if (!mappingTableBody) return;
+
+  mappingTableBody.innerHTML = `
+    <tr>
+      <td colspan="3">Loading investigation mappings...</td>
+    </tr>
+  `;
+
+  try {
+
+    const data = await growthCatalogueRequest(
+      "/api/growth/test-aliases"
+    );
+
+    const records = data.records || [];
+
+    if (!records.length) {
+
+      mappingTableBody.innerHTML = `
+        <tr>
+          <td colspan="3">
+            No alternative investigation names have been mapped yet.
+          </td>
+        </tr>
+      `;
+
+      return;
+    }
+
+    mappingTableBody.innerHTML = records.map(
+      function (record) {
+
+        return `
+          <tr>
+            <td>
+              ${escapeCatalogueHTML(record.alias_name)}
+            </td>
+
+            <td>
+              ${escapeCatalogueHTML(record.test_name)}
+            </td>
+
+            <td>
+              <button
+                type="button"
+                class="growth-mapping-delete-button"
+                data-alias-id="${escapeCatalogueHTML(record.id)}"
+              >
+                Remove
+              </button>
+            </td>
+          </tr>
+        `;
+
+      }
+    ).join("");
+
+  } catch (error) {
+
+    console.error(
+      "Growth investigation mappings loading failed:",
+      error
+    );
+
+    mappingTableBody.innerHTML = `
+      <tr>
+        <td colspan="3">
+          Unable to load investigation mappings.
+        </td>
+      </tr>
+    `;
+
+  }
+
+}
+
+  // =========================================
   // OPEN ADD INVESTIGATION FORM
   // =========================================
 
