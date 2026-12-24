@@ -8188,28 +8188,31 @@ document.addEventListener("DOMContentLoaded", function () {
     "growthCataloguePanel"
   );
 
+  const priceHistoryPanel = document.getElementById(
+    "growthPriceHistoryPanel"
+  );
+
   if (
     !pricingTabs.length ||
     !pricingContent ||
-    !cataloguePanel
+    !cataloguePanel ||
+    !priceHistoryPanel
   ) return;
 
-  const pricingMessages = {
-    history:
-      "Your laboratory's historical test prices and pricing trends will appear here.",
+  // Market Intelligence remains a placeholder for now.
+  const marketPanel = document.createElement("div");
 
-    market:
-      "Anonymous city-level and national diagnostic market benchmarks will appear here."
-  };
+  marketPanel.className = "growth-pricing-placeholder";
+  marketPanel.hidden = true;
 
-  let otherPricingPanel = document.createElement("div");
+  marketPanel.textContent =
+    "Anonymous city-level and national diagnostic market benchmarks will appear here.";
 
-  otherPricingPanel.className =
-    "growth-pricing-placeholder";
+  pricingContent.appendChild(marketPanel);
 
-  otherPricingPanel.hidden = true;
-
-  pricingContent.appendChild(otherPricingPanel);
+  // =========================================
+  // PRICING TAB SWITCHING
+  // =========================================
 
   pricingTabs.forEach(function (tab) {
 
@@ -8223,19 +8226,23 @@ document.addEventListener("DOMContentLoaded", function () {
 
       tab.classList.add("active");
 
+      // Hide all panels first.
+      cataloguePanel.hidden = true;
+      priceHistoryPanel.hidden = true;
+      marketPanel.hidden = true;
+
+      // Display the selected panel.
       if (selectedTab === "catalogue") {
 
         cataloguePanel.hidden = false;
-        otherPricingPanel.hidden = true;
 
-      } else {
+      } else if (selectedTab === "history") {
 
-        cataloguePanel.hidden = true;
+        priceHistoryPanel.hidden = false;
 
-        otherPricingPanel.textContent =
-          pricingMessages[selectedTab];
+      } else if (selectedTab === "market") {
 
-        otherPricingPanel.hidden = false;
+        marketPanel.hidden = false;
 
       }
 
