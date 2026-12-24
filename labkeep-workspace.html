@@ -8921,6 +8921,245 @@ testStatusInput.value =
 
 });
 </script>
+
+  <script>
+document.addEventListener("DOMContentLoaded", function () {
+
+  // =========================================
+  // GROWTH: PRICE HISTORY
+  // =========================================
+
+  const priceHistoryTable = document.getElementById(
+    "growthPriceHistoryTableBody"
+  );
+
+  const adjustmentCount = document.getElementById(
+    "growthPriceAdjustmentCount"
+  );
+
+  const trackedCount = document.getElementById(
+    "growthPriceTrackedCount"
+  );
+
+  if (!priceHistoryTable) return;
+
+  const API_BASE =
+    "https://labkeep-api.labskeep.workers.dev";
+
+  // =========================================
+  // AUTHENTICATED API REQUEST
+  // =========================================
+
+  async function priceHistoryRequest(endpoint) {
+
+    const token = sessionStorage.getItem(
+      "labkeepSessionToken"
+    );
+
+    if (!token) {
+      throw new Error(
+        "Your session has expired. Please log in again."
+      );
+    }
+
+    const response = await fetch(
+      API_BASE + endpoint,
+      {
+        headers: {
+          "Authorization": "Bearer " + token
+        }
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(
+        data.message || "Unable to load price history."
+      );
+    }
+
+    return data;
+  }
+
+  // =========================================
+  // FORMAT PRICE
+  // =========================================
+
+  function formatPriceHistoryPrice(price) {
+
+    return "₦" + Number(price).toLocaleString("en-NG");
+
+  }
+
+  // =========================================
+  // ESCAPE HTML
+  // =========================================
+
+  function escapePriceHistoryHTML(value) {
+
+    return String(value).replace(
+      /[&<>"']/g,
+      function (character) {
+
+        const entities = {
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#039;"
+        };
+
+        return entities[character];
+
+      }
+    );
+
+  }
+
+  // =========================================
+  // FORMAT PRICE CHANGE
+  // =========================================
+
+  function formatPriceChange(record) {
+
+    if (record.change_type === "initial") {
+      return '<span class="growth-status-inactive">Initial Price</span>';
+    }
+
+    if (record.change_type === "increase") {
+      return '<span class="growth-status-active">+' +
+        record.percentage_change + '%</span>';
+    }
+
+    if (record.change_type === "decrease") {
+      return '<span class="growth-status-inactive">' +
+        record.percentage_change + '%</span>';
+    }
+
+    return "No change";
+
+  }
+
+  // =========================================
+  // RENDER PRICE HISTORY
+  // =========================================
+
+  function renderPriceHistory(records) {
+
+    const adjustments = records.filter(function (record) {
+      return record.change_type !== "initial";
+    });
+
+    const trackedTests = new Set(
+      records.map(function (record) {
+        return record.test_id;
+      })
+    );
+
+    adjustmentCount.textContent = adjustments.length;
+    trackedCount.textContent = trackedTests.size;
+
+    if (!records.length) {
+
+      priceHistoryTable.innerHTML = `
+        <tr>
+          <td colspan="5">
+            No price history records found.
+          </td>
+        </tr>
+      `;
+
+      return;
+    }
+
+    priceHistoryTable.innerHTML = records.map(
+      function (record) {
+
+        const previousPrice =
+          record.previous_price === null
+            ? "—"
+            : formatPriceHistoryPrice(record.previous_price);
+
+        const newPrice = formatPriceHistoryPrice(
+          record.new_price
+        );
+
+        const effectiveDate = new Date(
+          record.effective_from + "T00:00:00"
+        ).toLocaleDateString("en-NG", {
+          day: "numeric",
+          month: "short",
+          year: "numeric"
+        });
+
+        return `
+          <tr>
+            <td>
+              ${escapePriceHistoryHTML(record.test_name)}
+            </td>
+
+            <td>${previousPrice}</td>
+
+            <td>${newPrice}</td>
+
+            <td>${formatPriceChange(record)}</td>
+
+            <td>${effectiveDate}</td>
+          </tr>
+        `;
+
+      }
+    ).join("");
+
+  }
+
+  // =========================================
+  // LOAD PRICE HISTORY
+  // =========================================
+
+  async function loadGrowthPriceHistory() {
+
+    priceHistoryTable.innerHTML = `
+      <tr>
+        <td colspan="5">
+          Loading price history...
+        </td>
+      </tr>
+    `;
+
+    try {
+
+      const data = await priceHistoryRequest(
+        "/api/growth/price-history"
+      );
+
+      renderPriceHistory(data.records || []);
+
+    } catch (error) {
+
+      console.error(
+        "Growth price history loading failed:",
+        error
+      );
+
+      priceHistoryTable.innerHTML = `
+        <tr>
+          <td colspan="5">
+            Unable to load price history.
+            Please refresh and try again.
+          </td>
+        </tr>
+      `;
+
+    }
+
+  }
+
+  loadGrowthPriceHistory();
+
+});
+</script>
   
 </body>
 </html>
