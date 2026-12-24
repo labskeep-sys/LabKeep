@@ -8335,9 +8335,12 @@ let editingTestId = null;
           record.test_name
         );
 
-        const status = Number(record.is_active) === 1
-          ? "Active"
-          : "Inactive";
+        const isActive = Number(record.is_active) === 1;
+
+const status = isActive
+  ? `<span class="growth-status-active">Active</span>`
+  : `<span class="growth-status-inactive">Inactive</span>`;
+        
 
         return `
           <tr>
