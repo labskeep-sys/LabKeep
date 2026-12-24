@@ -8289,10 +8289,14 @@ let editingTestId = null;
             </td>
 
             <td>
-              <span style="color:#64748b;">
-                —
-              </span>
-            </td>
+  <button
+    type="button"
+    class="growth-catalogue-edit-button"
+    data-test-id="${escapeCatalogueHTML(record.id)}"
+  >
+    Edit
+  </button>
+</td>
 
           </tr>
         `;
