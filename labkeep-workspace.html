@@ -8200,6 +8200,101 @@ try {
 
   }
 
+  // =========================================
+  // GROWTH: AUTOMATIC OPERATIONS SYNCHRONISATION
+  // =========================================
+
+  window.addEventListener("message", async function (event) {
+
+    if (
+      event.data?.type !== "labkeep:test-usage-saved"
+    ) {
+      return;
+    }
+
+    try {
+
+      const token = sessionStorage.getItem(
+        "labkeepSessionToken"
+      );
+
+      if (!token) return;
+
+      statusElement.textContent =
+        "Updating completed test activities...";
+
+      // Synchronise new Operations records.
+
+      const syncResponse = await fetch(
+        "https://labkeep-api.labskeep.workers.dev/api/growth/sync-test-activity",
+        {
+          method: "POST",
+          headers: {
+            "Authorization": "Bearer " + token
+          }
+        }
+      );
+
+      const syncData = await syncResponse.json();
+
+      if (!syncResponse.ok || !syncData.success) {
+        throw new Error(
+          syncData.message ||
+          "Unable to synchronise test activities."
+        );
+      }
+
+      // Retrieve updated Growth records.
+
+      const response = await fetch(
+        "https://labkeep-api.labskeep.workers.dev/api/growth/test-activity",
+        {
+          method: "GET",
+          headers: {
+            "Authorization": "Bearer " + token
+          }
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(
+          data.message ||
+          "Unable to retrieve updated test activities."
+        );
+      }
+
+      allGrowthRecords = Array.isArray(data.records)
+        ? data.records
+        : [];
+
+      // Update the table and summary automatically.
+
+      renderGrowthRecords();
+
+      statusElement.textContent =
+        "Test activities updated successfully.";
+
+      console.log(
+        "Growth automatically updated:",
+        syncData
+      );
+
+    } catch (error) {
+
+      console.error(
+        "Growth automatic synchronisation error:",
+        error
+      );
+
+      statusElement.textContent =
+        "Unable to automatically update test activities. Please refresh.";
+
+    }
+
+  });
+
 });
 </script>
 
