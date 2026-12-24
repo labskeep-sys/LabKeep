@@ -9161,6 +9161,16 @@ document.addEventListener("DOMContentLoaded", function () {
 
   }
 
+// =========================================
+  // AUTOMATIC PRICE HISTORY SYNCHRONIZATION
+  // =========================================
+
+  window.addEventListener(
+    "labkeep:price-history-updated",
+    loadGrowthPriceHistory
+  );
+
+  // Load price history when the page opens.
   loadGrowthPriceHistory();
 
 });
