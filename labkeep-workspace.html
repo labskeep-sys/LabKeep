@@ -8517,7 +8517,10 @@ let selectedSuggestion = null;
           investigation_name: investigation.investigation_name
         };
 
-        console.log("SELECTED CANONICAL INVESTIGATION:", selectedSuggestion);
+        console.log(
+  "SELECTED CANONICAL INVESTIGATION:",
+  JSON.stringify(selectedSuggestion, null, 2)
+);
 
         testSuggestions.hidden = true;
         testSuggestions.innerHTML = "";
