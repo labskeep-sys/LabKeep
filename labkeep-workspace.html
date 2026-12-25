@@ -8422,6 +8422,110 @@ let growthAliasRecords = [];
 let growthLibraryRecords = [];
 
 let selectedSuggestion = null;
+
+  // =========================================
+  // GLOBAL INVESTIGATION LIBRARY AUTOCOMPLETE
+  // =========================================
+
+  let visibleLibrarySuggestions = [];
+
+  testNameInput.addEventListener("input", function () {
+    const searchTerm = testNameInput.value.trim().toLowerCase();
+
+    selectedSuggestion = null;
+    testSuggestions.innerHTML = "";
+    visibleLibrarySuggestions = [];
+
+    if (!searchTerm) {
+      testSuggestions.hidden = true;
+      return;
+    }
+
+    // Group duplicate API rows by canonical investigation ID.
+    const uniqueInvestigations = new Map();
+
+    growthLibraryRecords.forEach(function (record) {
+      if (!uniqueInvestigations.has(record.id)) {
+        uniqueInvestigations.set(record.id, {
+          id: record.id,
+          investigation_name: record.investigation_name,
+          aliases: []
+        });
+      }
+
+      const investigation = uniqueInvestigations.get(record.id);
+
+      const aliasIsVerified =
+        record.is_verified === 1 ||
+        record.is_verified === true ||
+        record.is_verified === "1";
+
+      if (
+        record.alias_name &&
+        aliasIsVerified &&
+        !investigation.aliases.includes(record.alias_name)
+      ) {
+        investigation.aliases.push(record.alias_name);
+      }
+    });
+
+    // Match canonical names and verified aliases.
+    visibleLibrarySuggestions = Array.from(
+      uniqueInvestigations.values()
+    ).filter(function (investigation) {
+      const canonicalMatches =
+        investigation.investigation_name
+          .toLowerCase()
+          .includes(searchTerm);
+
+      const aliasMatches = investigation.aliases.some(
+        function (alias) {
+          return alias.toLowerCase().includes(searchTerm);
+        }
+      );
+
+      return canonicalMatches || aliasMatches;
+    }).slice(0, 10);
+
+    if (visibleLibrarySuggestions.length === 0) {
+      const emptyMessage = document.createElement("div");
+      emptyMessage.textContent =
+        "No matching built-in investigation found.";
+      emptyMessage.style.padding = "12px";
+      emptyMessage.style.color = "#64748b";
+
+      testSuggestions.appendChild(emptyMessage);
+      testSuggestions.hidden = false;
+      return;
+    }
+
+    visibleLibrarySuggestions.forEach(function (investigation, index) {
+      const option = document.createElement("div");
+
+      option.textContent = investigation.investigation_name;
+      option.style.padding = "12px";
+      option.style.cursor = "pointer";
+      option.style.borderBottom = "1px solid #e2e8f0";
+
+      option.addEventListener("mousedown", function (event) {
+        event.preventDefault();
+
+        testNameInput.value = investigation.investigation_name;
+
+        selectedSuggestion = {
+          id: investigation.id,
+          investigation_name: investigation.investigation_name
+        };
+
+        testSuggestions.hidden = true;
+        testSuggestions.innerHTML = "";
+      });
+
+      testSuggestions.appendChild(option);
+    });
+
+    testSuggestions.hidden = false;
+  });
   
 
   const testPriceInput = document.getElementById(
