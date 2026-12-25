@@ -8683,17 +8683,16 @@ const status = isActive
 
 renderCatalogue(data.records || []);
 
+// Load the global investigation library.
+const libraryData = await growthCatalogueRequest("/api/growth/investigation-library");
+growthLibraryRecords = libraryData.records || [];
+
+console.log("Global investigation library loaded:", growthLibraryRecords);
+
 // Load confirmed alternative investigation names.
-const aliasData = await growthCatalogueRequest(
-  "/api/growth/test-aliases"
-);
-
+const aliasData = await growthCatalogueRequest("/api/growth/test-aliases");
 growthAliasRecords = aliasData.records || [];
-
-console.log(
-  "Growth investigation aliases loaded:",
-  growthAliasRecords
-);
+console.log("Growth investigation aliases loaded:", growthAliasRecords);
       
 
     } catch (error) {
