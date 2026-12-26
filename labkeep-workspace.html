@@ -4535,12 +4535,19 @@
     <div class="growth-form-field">
       <label for="growthManualTestName">Test Name</label>
       <input
-        type="text"
-        id="growthManualTestName"
-        placeholder="e.g. Full Blood Count"
-        maxlength="200"
-        required
-      >
+  type="text"
+  id="growthManualTestName"
+  placeholder="Search your test catalogue..."
+  maxlength="200"
+  autocomplete="off"
+  required
+>
+
+<div
+  id="growthManualTestSuggestions"
+  class="growth-test-suggestions"
+  hidden
+></div>
     </div>
 
     <div class="growth-form-field">
