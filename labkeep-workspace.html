@@ -8114,6 +8114,16 @@ try {
       return;
     }
 
+    if (
+  !selectedManualCatalogueTest ||
+  selectedManualCatalogueTest.test_name !== testName
+) {
+  manualEntryMessage.textContent =
+    "Please select an investigation from your catalogue suggestions.";
+  manualTestName.focus();
+  return;
+}
+
     if (!activityDate) {
       manualEntryMessage.textContent =
         "Please select the activity date.";
@@ -8155,10 +8165,11 @@ try {
             "Authorization": "Bearer " + token
           },
           body: JSON.stringify({
-            testName: testName,
-            activityDate: activityDate,
-            quantity: quantity
-          })
+  testName: testName,
+  testId: selectedManualCatalogueTest.id,
+  activityDate: activityDate,
+  quantity: quantity
+})
         }
       );
 
@@ -8180,8 +8191,12 @@ try {
       manualEntryForm.hidden = true;
 
       manualTestName.value = "";
-      manualTestDate.value = "";
-      manualTestQuantity.value = "";
+manualTestDate.value = "";
+manualTestQuantity.value = "";
+
+selectedManualCatalogueTest = null;
+manualTestSuggestions.innerHTML = "";
+manualTestSuggestions.hidden = true;
 
       manualEntryMessage.textContent = "";
 
