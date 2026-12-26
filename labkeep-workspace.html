@@ -9018,14 +9018,21 @@ testStatusInput.value =
   {
     method: editingTestId ? "PUT" : "POST",
 
-    body: JSON.stringify({
-      testId: editingTestId,
-      testName: testName,
-      sellingPrice: sellingPrice,
-      isActive: editingTestId
-        ? Number(testStatusInput.value)
-        : 1
-    })
+   body: JSON.stringify({
+  testId: editingTestId,
+  testName: testName,
+
+  libraryInvestigationId:
+    selectedSuggestion
+      ? selectedSuggestion.id
+      : null,
+
+  sellingPrice: sellingPrice,
+
+  isActive: editingTestId
+    ? Number(testStatusInput.value)
+    : 1
+})
   }
 );
 
