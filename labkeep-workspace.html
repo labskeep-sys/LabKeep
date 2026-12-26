@@ -9279,6 +9279,23 @@ document.addEventListener("DOMContentLoaded", function () {
     "growthPriceTrackedCount"
   );
 
+  const revenueInsights = document.getElementById(
+  "growthPriceRevenueInsights"
+);
+
+const revenueChart = document.getElementById(
+  "growthPriceRevenueChart"
+);
+
+const volumeChart = document.getElementById(
+  "growthPriceVolumeChart"
+);
+
+const topRevenueTable = document.getElementById(
+  "growthTopRevenueTableBody"
+);
+  
+
   if (!priceHistoryTable) return;
 
   const API_BASE =
