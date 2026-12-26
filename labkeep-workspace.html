@@ -4446,6 +4446,313 @@
 
   </div>
 
+
+  <!-- GROWTH: TEST CATALOGUE & PRICE INTELLIGENCE -->
+
+<div class="section-heading">
+  <div>
+    <h3>Test Catalogue & Pricing</h3>
+    <p>
+      Manage your laboratory investigations, monitor pricing
+      history and understand your competitive market position.
+    </p>
+  </div>
+</div>
+
+<div class="module-card growth-pricing-card">
+
+  <!-- PRICING NAVIGATION -->
+
+  <div class="growth-pricing-tabs">
+
+    <button
+      type="button"
+      class="growth-pricing-tab active"
+      data-pricing-tab="catalogue"
+    >
+      Test Catalogue
+    </button>
+
+    <button
+      type="button"
+      class="growth-pricing-tab"
+      data-pricing-tab="history"
+    >
+      Price History
+    </button>
+
+    <button
+      type="button"
+      class="growth-pricing-tab"
+      data-pricing-tab="market"
+    >
+      Market Intelligence
+    </button>
+
+  </div>
+
+  <!-- PRICING CONTENT WILL BE ADDED NEXT -->
+
+  <div id="growthPricingContent">
+
+  <!-- TEST CATALOGUE TAB -->
+
+  <div id="growthCataloguePanel">
+
+    <div class="growth-catalogue-toolbar">
+
+      <div>
+        <h4>Laboratory Investigations</h4>
+        <p>
+          Manage your investigations and their current
+          selling prices.
+        </p>
+      </div>
+
+      <button
+        type="button"
+        id="growthCatalogueAddTestButton"
+        class="primary-button"
+      >
+        + Add Investigation
+      </button>
+
+    </div>
+
+    <div
+      id="growthCatalogueForm"
+      class="growth-catalogue-form"
+      hidden
+    >
+
+      <h4 id="growthCatalogueFormTitle">
+        Add New Investigation
+      </h4>
+
+      <div class="form-group">
+        <label for="growthTestName">
+          Investigation Name
+        </label>
+
+        <input
+  type="text"
+  id="growthTestName"
+  placeholder="Start typing an investigation name..."
+  maxlength="150"
+  autocomplete="off"
+>
+
+<div
+  id="growthTestSuggestions"
+  class="growth-test-suggestions"
+  hidden
+></div>
+        
+      </div>
+
+      <div class="form-group">
+        <label for="growthTestPrice">
+          Selling Price (₦)
+        </label>
+
+        <input
+          type="number"
+          id="growthTestPrice"
+          min="0"
+          step="1"
+          placeholder="Enter selling price"
+        >
+      </div>
+
+      <div class="form-group" id="growthTestStatusGroup" hidden>
+
+  <label for="growthTestStatus">
+    Investigation Status
+  </label>
+
+  <select id="growthTestStatus">
+    <option value="1">Active</option>
+    <option value="0">Inactive</option>
+  </select>
+
+  <small style="color:#64748b; font-size:11px;">
+    Inactive investigations will not be available for new billing.
+  </small>
+
+</div>
+
+      <div class="growth-catalogue-form-actions">
+
+        <button
+          type="button"
+          id="growthSaveTestButton"
+          class="primary-button"
+        >
+          Save Investigation
+        </button>
+
+        <button
+          type="button"
+          id="growthCancelTestButton"
+          class="secondary-button"
+        >
+          Cancel
+        </button>
+
+      </div>
+
+    </div>
+
+    <div class="growth-catalogue-summary">
+      <div>
+        <span>Total Investigations</span>
+        <strong id="growthCatalogueTotal">0</strong>
+      </div>
+
+      <div>
+        <span>Active Investigations</span>
+        <strong id="growthCatalogueActive">0</strong>
+      </div>
+    </div>
+
+    <div class="growth-catalogue-table-wrap">
+
+      <table class="growth-catalogue-table">
+
+        <thead>
+          <tr>
+            <th>Investigation</th>
+            <th>Selling Price</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody id="growthCatalogueTableBody">
+
+          <tr>
+            <td colspan="4">
+              Your registered investigations will appear here.
+            </td>
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </div>
+
+ <!-- PRICE HISTORY TAB -->
+<div id="growthPriceHistoryPanel" hidden>
+
+  <div class="growth-catalogue-toolbar">
+    <div>
+      <h4>Price History & Revenue Intelligence</h4>
+      <p>
+        Understand how changes in investigation prices relate
+        to revenue generation and completed test volumes.
+      </p>
+    </div>
+  </div>
+
+  <!-- PRICE HISTORY SUMMARY -->
+  <div class="growth-catalogue-summary">
+    <div>
+      <span>Price Adjustments</span>
+      <strong id="growthPriceAdjustmentCount">0</strong>
+    </div>
+
+    <div>
+      <span>Investigations Tracked</span>
+      <strong id="growthPriceTrackedCount">0</strong>
+    </div>
+  </div>
+
+  <!-- PRICE HISTORY TABLE -->
+  <div class="growth-catalogue-table-wrap">
+    <table class="growth-catalogue-table">
+      <thead>
+        <tr>
+          <th>Investigation</th>
+          <th>Previous Price</th>
+          <th>New Price</th>
+          <th>Price Change</th>
+          <th>Effective Date</th>
+        </tr>
+      </thead>
+
+      <tbody id="growthPriceHistoryTableBody">
+        <tr>
+          <td colspan="5">
+            Your investigation price history will appear here.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- REVENUE IMPACT -->
+  <div class="growth-catalogue-toolbar" style="margin-top:28px;">
+    <div>
+      <h4>Revenue Impact Analysis</h4>
+      <p>
+        Compare estimated revenue and completed investigation
+        volumes across different periods.
+      </p>
+    </div>
+  </div>
+
+  <div id="growthPriceRevenueInsights">
+    <p>
+      Revenue impact insights will appear here once your
+      investigation activity and price history are connected.
+    </p>
+  </div>
+
+  <!-- REVENUE CHART -->
+  <div id="growthPriceRevenueChart"></div>
+
+  <!-- INVESTIGATION VOLUME CHART -->
+  <div id="growthPriceVolumeChart"></div>
+
+  <!-- TOP REVENUE CONTRIBUTORS -->
+  <div style="margin-top:28px;">
+    <h4>Top Revenue-Contributing Investigations</h4>
+
+    <div class="growth-catalogue-table-wrap">
+      <table class="growth-catalogue-table">
+        <thead>
+          <tr>
+            <th>Investigation</th>
+            <th>Completed Tests</th>
+            <th>Estimated Revenue</th>
+            <th>Revenue Contribution</th>
+          </tr>
+        </thead>
+
+        <tbody id="growthTopRevenueTableBody">
+          <tr>
+            <td colspan="4">
+              Revenue contribution rankings will appear here.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- MARKET INTELLIGENCE TAB WILL BE ADDED HERE -->
+
+</div>
+
+</div>
+
+<!-- END GROWTH: TEST CATALOGUE & PRICE INTELLIGENCE -->
+
   <!-- DAILY TEST ACTIVITY -->
   <div class="section-heading">
     <div>
@@ -4755,311 +5062,7 @@
   </div>
   <!-- END DAILY TEST ACTIVITY -->
 
-<!-- GROWTH: TEST CATALOGUE & PRICE INTELLIGENCE -->
 
-<div class="section-heading">
-  <div>
-    <h3>Test Catalogue & Pricing</h3>
-    <p>
-      Manage your laboratory investigations, monitor pricing
-      history and understand your competitive market position.
-    </p>
-  </div>
-</div>
-
-<div class="module-card growth-pricing-card">
-
-  <!-- PRICING NAVIGATION -->
-
-  <div class="growth-pricing-tabs">
-
-    <button
-      type="button"
-      class="growth-pricing-tab active"
-      data-pricing-tab="catalogue"
-    >
-      Test Catalogue
-    </button>
-
-    <button
-      type="button"
-      class="growth-pricing-tab"
-      data-pricing-tab="history"
-    >
-      Price History
-    </button>
-
-    <button
-      type="button"
-      class="growth-pricing-tab"
-      data-pricing-tab="market"
-    >
-      Market Intelligence
-    </button>
-
-  </div>
-
-  <!-- PRICING CONTENT WILL BE ADDED NEXT -->
-
-  <div id="growthPricingContent">
-
-  <!-- TEST CATALOGUE TAB -->
-
-  <div id="growthCataloguePanel">
-
-    <div class="growth-catalogue-toolbar">
-
-      <div>
-        <h4>Laboratory Investigations</h4>
-        <p>
-          Manage your investigations and their current
-          selling prices.
-        </p>
-      </div>
-
-      <button
-        type="button"
-        id="growthCatalogueAddTestButton"
-        class="primary-button"
-      >
-        + Add Investigation
-      </button>
-
-    </div>
-
-    <div
-      id="growthCatalogueForm"
-      class="growth-catalogue-form"
-      hidden
-    >
-
-      <h4 id="growthCatalogueFormTitle">
-        Add New Investigation
-      </h4>
-
-      <div class="form-group">
-        <label for="growthTestName">
-          Investigation Name
-        </label>
-
-        <input
-  type="text"
-  id="growthTestName"
-  placeholder="Start typing an investigation name..."
-  maxlength="150"
-  autocomplete="off"
->
-
-<div
-  id="growthTestSuggestions"
-  class="growth-test-suggestions"
-  hidden
-></div>
-        
-      </div>
-
-      <div class="form-group">
-        <label for="growthTestPrice">
-          Selling Price (₦)
-        </label>
-
-        <input
-          type="number"
-          id="growthTestPrice"
-          min="0"
-          step="1"
-          placeholder="Enter selling price"
-        >
-      </div>
-
-      <div class="form-group" id="growthTestStatusGroup" hidden>
-
-  <label for="growthTestStatus">
-    Investigation Status
-  </label>
-
-  <select id="growthTestStatus">
-    <option value="1">Active</option>
-    <option value="0">Inactive</option>
-  </select>
-
-  <small style="color:#64748b; font-size:11px;">
-    Inactive investigations will not be available for new billing.
-  </small>
-
-</div>
-
-      <div class="growth-catalogue-form-actions">
-
-        <button
-          type="button"
-          id="growthSaveTestButton"
-          class="primary-button"
-        >
-          Save Investigation
-        </button>
-
-        <button
-          type="button"
-          id="growthCancelTestButton"
-          class="secondary-button"
-        >
-          Cancel
-        </button>
-
-      </div>
-
-    </div>
-
-    <div class="growth-catalogue-summary">
-      <div>
-        <span>Total Investigations</span>
-        <strong id="growthCatalogueTotal">0</strong>
-      </div>
-
-      <div>
-        <span>Active Investigations</span>
-        <strong id="growthCatalogueActive">0</strong>
-      </div>
-    </div>
-
-    <div class="growth-catalogue-table-wrap">
-
-      <table class="growth-catalogue-table">
-
-        <thead>
-          <tr>
-            <th>Investigation</th>
-            <th>Selling Price</th>
-            <th>Status</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-
-        <tbody id="growthCatalogueTableBody">
-
-          <tr>
-            <td colspan="4">
-              Your registered investigations will appear here.
-            </td>
-          </tr>
-
-        </tbody>
-
-      </table>
-
-    </div>
-
-  </div>
-
- <!-- PRICE HISTORY TAB -->
-<div id="growthPriceHistoryPanel" hidden>
-
-  <div class="growth-catalogue-toolbar">
-    <div>
-      <h4>Price History & Revenue Intelligence</h4>
-      <p>
-        Understand how changes in investigation prices relate
-        to revenue generation and completed test volumes.
-      </p>
-    </div>
-  </div>
-
-  <!-- PRICE HISTORY SUMMARY -->
-  <div class="growth-catalogue-summary">
-    <div>
-      <span>Price Adjustments</span>
-      <strong id="growthPriceAdjustmentCount">0</strong>
-    </div>
-
-    <div>
-      <span>Investigations Tracked</span>
-      <strong id="growthPriceTrackedCount">0</strong>
-    </div>
-  </div>
-
-  <!-- PRICE HISTORY TABLE -->
-  <div class="growth-catalogue-table-wrap">
-    <table class="growth-catalogue-table">
-      <thead>
-        <tr>
-          <th>Investigation</th>
-          <th>Previous Price</th>
-          <th>New Price</th>
-          <th>Price Change</th>
-          <th>Effective Date</th>
-        </tr>
-      </thead>
-
-      <tbody id="growthPriceHistoryTableBody">
-        <tr>
-          <td colspan="5">
-            Your investigation price history will appear here.
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-
-  <!-- REVENUE IMPACT -->
-  <div class="growth-catalogue-toolbar" style="margin-top:28px;">
-    <div>
-      <h4>Revenue Impact Analysis</h4>
-      <p>
-        Compare estimated revenue and completed investigation
-        volumes across different periods.
-      </p>
-    </div>
-  </div>
-
-  <div id="growthPriceRevenueInsights">
-    <p>
-      Revenue impact insights will appear here once your
-      investigation activity and price history are connected.
-    </p>
-  </div>
-
-  <!-- REVENUE CHART -->
-  <div id="growthPriceRevenueChart"></div>
-
-  <!-- INVESTIGATION VOLUME CHART -->
-  <div id="growthPriceVolumeChart"></div>
-
-  <!-- TOP REVENUE CONTRIBUTORS -->
-  <div style="margin-top:28px;">
-    <h4>Top Revenue-Contributing Investigations</h4>
-
-    <div class="growth-catalogue-table-wrap">
-      <table class="growth-catalogue-table">
-        <thead>
-          <tr>
-            <th>Investigation</th>
-            <th>Completed Tests</th>
-            <th>Estimated Revenue</th>
-            <th>Revenue Contribution</th>
-          </tr>
-        </thead>
-
-        <tbody id="growthTopRevenueTableBody">
-          <tr>
-            <td colspan="4">
-              Revenue contribution rankings will appear here.
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-
-</div>
-
-<!-- MARKET INTELLIGENCE TAB WILL BE ADDED HERE -->
-
-</div>
-
-</div>
-
-<!-- END GROWTH: TEST CATALOGUE & PRICE INTELLIGENCE -->
 
 <!-- GROWTH MODULES -->
   
