@@ -8000,7 +8000,7 @@ try {
       return;
     }
 
-    const matchingTests = growthCatalogueRecords.filter(
+   const matchingTests = (window.growthCatalogueRecords || []).filter(
       function (record) {
 
         return (
