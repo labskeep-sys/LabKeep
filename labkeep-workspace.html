@@ -7974,6 +7974,127 @@ try {
     }
 
   });
+
+
+  // =========================================
+  // MANUAL TEST ACTIVITY: CATALOGUE AUTOCOMPLETE
+  // =========================================
+
+  const manualTestSuggestions = document.getElementById(
+    "growthManualTestSuggestions"
+  );
+
+  let selectedManualCatalogueTest = null;
+
+  manualTestName.addEventListener("input", function () {
+
+    const searchTerm = manualTestName.value
+      .trim()
+      .toLowerCase();
+
+    selectedManualCatalogueTest = null;
+    manualTestSuggestions.innerHTML = "";
+
+    if (!searchTerm) {
+      manualTestSuggestions.hidden = true;
+      return;
+    }
+
+    const matchingTests = growthCatalogueRecords.filter(
+      function (record) {
+
+        return (
+          Number(record.is_active) === 1 &&
+          record.test_name.toLowerCase().includes(searchTerm)
+        );
+
+      }
+    ).slice(0, 10);
+
+    if (!matchingTests.length) {
+
+      const message = document.createElement("div");
+
+      message.textContent =
+        "No matching active investigation in your catalogue.";
+
+      message.style.padding = "12px";
+      message.style.color = "#64748b";
+
+      manualTestSuggestions.appendChild(message);
+      manualTestSuggestions.hidden = false;
+
+      return;
+    }
+
+    matchingTests.forEach(function (record) {
+
+      const option = document.createElement("div");
+
+      option.style.cssText = `
+        padding: 10px 12px;
+        cursor: pointer;
+        border-bottom: 1px solid #e2e8f0;
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 13px;
+      `;
+
+      const name = document.createElement("span");
+      name.textContent = record.test_name;
+
+      const price = document.createElement("strong");
+
+      price.textContent =
+        "₦" + Number(record.selling_price).toLocaleString("en-NG");
+
+      price.style.whiteSpace = "nowrap";
+
+      option.appendChild(name);
+      option.appendChild(price);
+
+      option.addEventListener("mousedown", function (event) {
+
+        event.preventDefault();
+
+        manualTestName.value = record.test_name;
+
+        selectedManualCatalogueTest = {
+          id: record.id,
+          test_name: record.test_name,
+          selling_price: record.selling_price
+        };
+
+        manualTestSuggestions.hidden = true;
+        manualTestSuggestions.innerHTML = "";
+
+        console.log(
+          "SELECTED MANUAL CATALOGUE TEST:",
+          selectedManualCatalogueTest
+        );
+
+      });
+
+      manualTestSuggestions.appendChild(option);
+
+    });
+
+    manualTestSuggestions.hidden = false;
+
+  });
+
+  // Hide suggestions when the user clicks elsewhere.
+  document.addEventListener("click", function (event) {
+
+    if (
+      !manualTestName.contains(event.target) &&
+      !manualTestSuggestions.contains(event.target)
+    ) {
+      manualTestSuggestions.hidden = true;
+    }
+
+  });
   
 
   // =========================================
