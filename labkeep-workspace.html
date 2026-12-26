@@ -9669,12 +9669,16 @@ const topRevenueTable = document.getElementById(
   // =========================================
 
   window.addEventListener(
-    "labkeep:price-history-updated",
-    loadGrowthPriceHistory
-  );
+  "labkeep:price-history-updated",
+  function () {
+    loadGrowthPriceHistory();
+    loadGrowthRevenueAnalytics();
+  }
+);
 
-  // Load price history when the page opens.
-  loadGrowthPriceHistory();
+// Load price history and revenue analytics when the page opens.
+loadGrowthPriceHistory();
+loadGrowthRevenueAnalytics();
 
 });
 </script>
