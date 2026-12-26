@@ -8032,14 +8032,16 @@ try {
       const option = document.createElement("div");
 
       option.style.cssText = `
-        padding: 10px 12px;
-        cursor: pointer;
-        border-bottom: 1px solid #e2e8f0;
-        display: flex;
-        justify-content: space-between;
-        gap: 12px;
-        font-size: 13px;
-      `;
+  padding: 9px 12px;
+  cursor: pointer;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.4;
+`;
 
       const name = document.createElement("span");
       name.textContent = record.test_name;
@@ -8050,6 +8052,9 @@ try {
         "₦" + Number(record.selling_price).toLocaleString("en-NG");
 
       price.style.whiteSpace = "nowrap";
+
+      price.style.fontSize = "12px";
+price.style.fontWeight = "500";
 
       option.appendChild(name);
       option.appendChild(price);
