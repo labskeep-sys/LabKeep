@@ -9519,6 +9519,238 @@ const topRevenueTable = document.getElementById(
   // GROWTH: PRICING AND REVENUE ANALYTICS
   // =========================================
 
+  // =========================================
+// GROWTH: REVENUE AND VOLUME CHARTS
+// =========================================
+
+function renderGrowthAnalyticsChart(
+  containerId,
+  title,
+  dailyData,
+  valueKey,
+  chartType
+) {
+
+  const container = document.getElementById(containerId);
+
+  if (!container) return;
+
+  const entries = Object.keys(dailyData)
+    .sort()
+    .map(function (date) {
+      return {
+        date: date,
+        value: Number(dailyData[date][valueKey] || 0)
+      };
+    });
+
+  if (!entries.length) {
+    container.innerHTML = `
+      <div style="margin-top:24px;">
+        <h4>${title}</h4>
+        <p>No activity data is available for this chart yet.</p>
+      </div>
+    `;
+    return;
+  }
+
+  const width = 760;
+  const height = 280;
+  const left = 75;
+  const right = 25;
+  const top = 35;
+  const bottom = 65;
+
+  const chartWidth = width - left - right;
+  const chartHeight = height - top - bottom;
+
+  const maxValue = Math.max(
+    ...entries.map(function (item) {
+      return item.value;
+    }),
+    1
+  );
+
+  const axisMax = maxValue * 1.15;
+
+  const getX = function (index) {
+    return entries.length === 1
+      ? left + chartWidth / 2
+      : left + (index / (entries.length - 1)) * chartWidth;
+  };
+
+  const getY = function (value) {
+    return top + chartHeight -
+      (value / axisMax) * chartHeight;
+  };
+
+  const formatAxisValue = function (value) {
+
+    if (valueKey === "revenue") {
+
+      if (value >= 1000000) {
+        return "₦" + (value / 1000000).toFixed(1) + "m";
+      }
+
+      if (value >= 1000) {
+        return "₦" + (value / 1000).toFixed(0) + "k";
+      }
+
+      return "₦" + Math.round(value).toLocaleString("en-NG");
+    }
+
+    return Math.round(value).toLocaleString("en-NG");
+  };
+
+  const gridLines = Array.from(
+    { length: 5 },
+    function (_, index) {
+
+      const value = axisMax * (4 - index) / 4;
+      const y = getY(value);
+
+      return `
+        <line
+          x1="${left}"
+          y1="${y}"
+          x2="${width - right}"
+          y2="${y}"
+          stroke="currentColor"
+          opacity="0.12"
+          stroke-dasharray="4 4"
+        />
+
+        <text
+          x="${left - 10}"
+          y="${y + 4}"
+          text-anchor="end"
+          font-size="11"
+          fill="currentColor"
+          opacity="0.7"
+        >${formatAxisValue(value)}</text>
+      `;
+    }
+  ).join("");
+
+  const labelIndexes = entries.length <= 7
+    ? entries.map(function (_, index) { return index; })
+    : [
+        0,
+        Math.floor((entries.length - 1) / 3),
+        Math.floor((entries.length - 1) * 2 / 3),
+        entries.length - 1
+      ];
+
+  const dateLabels = labelIndexes.map(function (index) {
+
+    const date = entries[index].date;
+
+    return `
+      <text
+        x="${getX(index)}"
+        y="${height - 25}"
+        text-anchor="middle"
+        font-size="11"
+        fill="currentColor"
+        opacity="0.7"
+      >${date.slice(5)}</text>
+    `;
+
+  }).join("");
+
+  let chartContent = "";
+
+  if (chartType === "line") {
+
+    const points = entries.map(function (item, index) {
+      return `${getX(index)},${getY(item.value)}`;
+    }).join(" ");
+
+    chartContent = `
+      <polyline
+        points="${points}"
+        fill="none"
+        stroke="#3979e8"
+        stroke-width="3"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+
+      ${entries.map(function (item, index) {
+        return `
+          <circle
+            cx="${getX(index)}"
+            cy="${getY(item.value)}"
+            r="4"
+            fill="#3979e8"
+          >
+            <title>${item.date}: ${formatAxisValue(item.value)}</title>
+          </circle>
+        `;
+      }).join("")}
+    `;
+
+  } else {
+
+    const slotWidth = chartWidth / entries.length;
+    const barWidth = Math.max(
+      3,
+      Math.min(24, slotWidth * 0.65)
+    );
+
+    chartContent = entries.map(function (item, index) {
+
+      const barHeight =
+        (item.value / axisMax) * chartHeight;
+
+      return `
+        <rect
+          x="${getX(index) - barWidth / 2}"
+          y="${getY(item.value)}"
+          width="${barWidth}"
+          height="${Math.max(barHeight, 1)}"
+          rx="3"
+          fill="#3979e8"
+          opacity="0.85"
+        >
+          <title>${item.date}: ${formatAxisValue(item.value)}</title>
+        </rect>
+      `;
+
+    }).join("");
+
+  }
+
+  container.innerHTML = `
+    <div style="margin-top:28px;">
+
+      <h4>${title}</h4>
+
+      <div style="width:100%; overflow-x:auto;">
+
+        <svg
+          viewBox="0 0 ${width} ${height}"
+          style="width:100%; min-width:320px; height:auto; display:block;"
+          role="img"
+          aria-label="${title}"
+        >
+
+          ${gridLines}
+
+          ${chartContent}
+
+          ${dateLabels}
+
+        </svg>
+
+      </div>
+
+    </div>
+  `;
+
+}
+
+  
   function formatGrowthRevenue(value) {
     return "₦" + Number(value || 0).toLocaleString("en-NG", {
       minimumFractionDigits: 0,
