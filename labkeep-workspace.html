@@ -9780,31 +9780,68 @@ function renderGrowthAnalyticsChart(
         return record.pricing_status === "matched";
       });
 
-      // Group activity by catalogue investigation.
+      // Group activity by catalogue investigation
+// and by activity date.
 
-      const investigationTotals = {};
+const investigationTotals = {};
+const dailyAnalytics = {};
 
-      pricedRecords.forEach(function (record) {
+pricedRecords.forEach(function (record) {
 
-        const key = record.resolved_test_id;
+  const key = record.resolved_test_id;
 
-        if (!key) return;
+  if (!key) return;
 
-        if (!investigationTotals[key]) {
-          investigationTotals[key] = {
-            test_name: record.test_name,
-            completed_tests: 0,
-            estimated_revenue: 0
-          };
-        }
+  const quantity = Number(record.effective_quantity || 0);
+  const revenue = Number(record.estimated_revenue || 0);
+  const activityDate = record.activity_date;
 
-        investigationTotals[key].completed_tests +=
-          Number(record.effective_quantity || 0);
+  // Investigation contribution totals.
 
-        investigationTotals[key].estimated_revenue +=
-          Number(record.estimated_revenue || 0);
+  if (!investigationTotals[key]) {
+    investigationTotals[key] = {
+      test_name: record.test_name,
+      completed_tests: 0,
+      estimated_revenue: 0
+    };
+  }
 
-      });
+  investigationTotals[key].completed_tests += quantity;
+  investigationTotals[key].estimated_revenue += revenue;
+
+  // Daily revenue and volume totals.
+
+  if (!activityDate) return;
+
+  if (!dailyAnalytics[activityDate]) {
+    dailyAnalytics[activityDate] = {
+      revenue: 0,
+      completed_tests: 0
+    };
+  }
+
+  dailyAnalytics[activityDate].revenue += revenue;
+  dailyAnalytics[activityDate].completed_tests += quantity;
+
+});
+
+// Render the revenue and investigation volume charts.
+
+renderGrowthAnalyticsChart(
+  "growthPriceRevenueChart",
+  "Estimated Revenue Trend",
+  dailyAnalytics,
+  "revenue",
+  "line"
+);
+
+renderGrowthAnalyticsChart(
+  "growthPriceVolumeChart",
+  "Completed Investigation Volume",
+  dailyAnalytics,
+  "completed_tests",
+  "bar"
+);
 
       const rankings = Object.values(investigationTotals)
         .sort(function (a, b) {
