@@ -8902,6 +8902,24 @@ tableBody.addEventListener("click", function (event) {
 
   editingTestId = selectedTest.id;
 
+  selectedSuggestion = null;
+
+if (selectedTest.library_investigation_id) {
+
+  const linkedInvestigation = growthLibraryRecords.find(
+    function (record) {
+      return record.id === selectedTest.library_investigation_id;
+    }
+  );
+
+  if (linkedInvestigation) {
+    selectedSuggestion = {
+      id: linkedInvestigation.id,
+      investigation_name: linkedInvestigation.investigation_name
+    };
+  }
+}
+
   formTitle.textContent =
     "Edit Investigation";
 
