@@ -8503,9 +8503,11 @@ let selectedSuggestion = null;
       const option = document.createElement("div");
 
       option.textContent = investigation.investigation_name;
-      option.style.padding = "12px";
-      option.style.cursor = "pointer";
-      option.style.borderBottom = "1px solid #e2e8f0";
+     option.style.padding = "10px 12px";
+option.style.cursor = "pointer";
+option.style.borderBottom = "1px solid #e2e8f0";
+option.style.fontSize = "13px";
+option.style.fontWeight = "400";
 
       option.addEventListener("mousedown", function (event) {
         event.preventDefault();
